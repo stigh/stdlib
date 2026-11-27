@@ -8,6 +8,15 @@ submodule (stdlib_system) stdlib_system_subprocess
     ! Number of CPU ticks between status updates
     integer(TICKS), parameter :: CHECK_EVERY_TICKS = 100
     
+    ! C's exit, since the GNU intrinsic is not available under -std=f2018.
+    interface
+        subroutine exit(status) bind(C, name='exit')
+            import c_int
+            implicit none
+            integer(c_int), value :: status
+        end subroutine exit
+    end interface
+
     ! Interface to C support functions from stdlib_system_subprocess.c
     interface
         
@@ -249,14 +258,14 @@ contains
            call save_completed_state(process,delete_files=.not.asynchronous)
 
            ! If the process was forked 
-           ! Note: use `exit` rather than `stop` to prevent the mandatory stdout STOP message           
+           ! Note: use `exit` rather than `stop` to prevent the mandatory stdout STOP message.
            if (asynchronous) then 
                if (command_state/=0) then 
                    ! Invalid command: didn't even start
-                   call exit(command_state)
+                   call exit(int(command_state, c_int))
                else
                    ! Return exit state
-                   call exit(exit_state)                   
+                   call exit(int(exit_state, c_int))
                end if                   
            endif            
            
@@ -331,7 +340,7 @@ contains
     end subroutine launch_synchronous
     
     !> Return the current (or total) process lifetime, in seconds
-    module real(RTICKS) function process_lifetime(process) result(delta_t)
+    real(RTICKS) module function process_lifetime(process) result(delta_t)
         class(process_type), intent(in) :: process 
         
         real(RTICKS) :: ticks_per_second
@@ -371,7 +380,7 @@ contains
 
         ! Determine the wait time
         if (present(max_wait_time)) then
-            wait_time = max(0.0_RTICKS, max_wait_time)
+            wait_time = max(0.0_RTICKS, real(max_wait_time, RTICKS))
         else
             ! No limit if max_wait_time is not provided
             wait_time = huge(wait_time)  
@@ -503,7 +512,7 @@ contains
         if (associated(process%oncomplete)) &
             call process%oncomplete(process%id,        &
                                     process%exit_code, &
-                                    process%stderr,    &
+                                    process%stdin,    &
                                     process%stdout,    &
                                     process%stderr,    &
                                     process%payload)
@@ -511,7 +520,7 @@ contains
     end subroutine save_completed_state
 
     !> Live check if a process is running
-    module logical function process_is_running(process) result(is_running)
+    logical module function process_is_running(process) result(is_running)
         class(process_type), intent(inout) :: process
         
         ! Each evaluation triggers a state update
@@ -522,7 +531,7 @@ contains
     end function process_is_running
     
     !> Live check if a process has completed
-    module logical function process_is_completed(process) result(is_completed)
+    logical module function process_is_completed(process) result(is_completed)
         class(process_type), intent(inout) :: process
         
         ! Each evaluation triggers a state update
@@ -600,7 +609,7 @@ contains
     !> Returns the file path of the null device for the current operating system.
     !>
     !> Version: Helper function.
-    module logical function is_windows()
+    logical module function is_windows()
        is_windows = logical(process_is_windows())
     end function is_windows
     

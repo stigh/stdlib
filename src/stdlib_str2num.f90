@@ -1,43 +1,17 @@
-!> The `stdlib_str2num` module provides procedures and interfaces for conversion
-!> of characters to numerical types. Currently supported: `integer` and `real`.
-!> ([Specification](../page/specs/stdlib_str2num.html))
+!> The `stdlib_str2num` module provides procedures and interfaces for converting
+!> character data to numerical types. Currently supported: `integer` and `real`.
+!> (Specification: :doc:`/specs/stdlib_str2num`)
 !>
-!> This code was modified from https://github.com/jalvesz/Fortran-String-to-Num by Alves Jose
-!> And was possible thanks to all the discussions in this thread https://fortran-lang.discourse.group/t/faster-string-to-double/
-!>
-!> Known precisions limits of current proposal :
-!> Conversion to double precision is exact up to epsilon(0.0_dp)
-!>   example:
-!>
-!>   input          : 123456.78901234567890123456789012345678901234567890+2
-!>
-!>   formatted read : 12345678.90123457
-!>
-!>   to_num         : 12345678.90123457
-!>
-!>   difference abs :                 0.1862645149230957E-08
-!>
-!>   difference rel :                 0.1508742584455759E-13%
-!>    
-!> Conversion to quadruple precision can deviate at about 200*epsilon(0.0_qp)
-!>   example:
-!>
-!>   input          : 0.140129846432481707092372958328991613128026194187651577175706828388979108268586060148663818836212158203125E-443
-!>
-!>   formatted read : 0.140129846432481707092372958328991608E-443
-!>
-!>   to_num         : 0.140129846432481707092372958328996233E-443
-!>
-!>   difference abs :                                 0.4625E-475 
-!>
-!>   difference rel :                                 0.3300E-029%
+!> This code was adapted from
+!> https://github.com/jalvesz/Fortran-String-to-Num and related design discussion
+!> at https://fortran-lang.discourse.group/t/faster-string-to-double/.
 
 module stdlib_str2num
     use stdlib_kinds, only: sp, dp, xdp, qp, int8, int16, int32, int64
     use, intrinsic:: ieee_arithmetic, only: ieee_value, ieee_positive_inf, ieee_quiet_nan
     implicit none
     private
-    public :: to_num, to_num_from_stream
+    public :: to_num, to_num_from_stream, to_num_base
     
     integer(int8), parameter :: digit_0    = ichar('0',int8)
     integer(int8), parameter :: period     = ichar('.',int8) - digit_0
@@ -56,7 +30,7 @@ module stdlib_str2num
         !! version: experimental
         !!
         !! Conversion of strings to numbers
-        !! ([Specification](../page/specs/stdlib_str2num.html#to-num-conversion-of-strings-to-numbers)) 
+        !! (Specification: :doc:`/specs/stdlib_str2num`) 
         module procedure to_int8
         module procedure to_int16
         module procedure to_int32
@@ -69,7 +43,7 @@ module stdlib_str2num
         !! version: experimental
         !!
         !! Conversion of a stream of values in a string to numbers
-        !! ([Specification](../page/specs/stdlib_str2num.html#to-num-p-conversion-of-a-stream-of-values-in-a-strings-to-numbers)) 
+        !! (Specification: :doc:`/specs/stdlib_str2num`) 
         module procedure to_int8_from_stream
         module procedure to_int16_from_stream
         module procedure to_int32_from_stream
@@ -116,7 +90,8 @@ module stdlib_str2num
         integer(int8) :: err
         !----------------------------------------------
         call to_num_base(s,v,p,err)
-        p = min( p , len(s) )
+        ! Promote p: mixing int8 with len() is a GNU extension, and len(s, kind=int8) overflows.
+        p = min( int(p), len(s) )
         s => s(p:)
         if(present(stat)) stat = err
     end function
@@ -144,7 +119,8 @@ module stdlib_str2num
         integer(int8) :: err
         !----------------------------------------------
         call to_num_base(s,v,p,err)
-        p = min( p , len(s) )
+        ! Promote p: mixing int8 with len() is a GNU extension, and len(s, kind=int8) overflows.
+        p = min( int(p), len(s) )
         s => s(p:)
         if(present(stat)) stat = err
     end function
@@ -172,7 +148,8 @@ module stdlib_str2num
         integer(int8) :: err
         !----------------------------------------------
         call to_num_base(s,v,p,err)
-        p = min( p , len(s) )
+        ! Promote p: mixing int8 with len() is a GNU extension, and len(s, kind=int8) overflows.
+        p = min( int(p), len(s) )
         s => s(p:)
         if(present(stat)) stat = err
     end function
@@ -200,7 +177,8 @@ module stdlib_str2num
         integer(int8) :: err
         !----------------------------------------------
         call to_num_base(s,v,p,err)
-        p = min( p , len(s) )
+        ! Promote p: mixing int8 with len() is a GNU extension, and len(s, kind=int8) overflows.
+        p = min( int(p), len(s) )
         s => s(p:)
         if(present(stat)) stat = err
     end function
@@ -228,7 +206,8 @@ module stdlib_str2num
         integer(int8) :: err
         !----------------------------------------------
         call to_num_base(s,v,p,err)
-        p = min( p , len(s) )
+        ! Promote p: mixing int8 with len() is a GNU extension, and len(s, kind=int8) overflows.
+        p = min( int(p), len(s) )
         s => s(p:)
         if(present(stat)) stat = err
     end function
@@ -256,7 +235,8 @@ module stdlib_str2num
         integer(int8) :: err
         !----------------------------------------------
         call to_num_base(s,v,p,err)
-        p = min( p , len(s) )
+        ! Promote p: mixing int8 with len() is a GNU extension, and len(s, kind=int8) overflows.
+        p = min( int(p), len(s) )
         s => s(p:)
         if(present(stat)) stat = err
     end function
@@ -273,12 +253,26 @@ module stdlib_str2num
         integer(int8), intent(out)  :: p !! position within the number
         integer(int8), intent(out)  :: stat !! status upon succes or failure to read
         ! -- Internal Variables
-        integer(int8)  :: val 
+        integer(int8)  :: val
+        integer(int8) :: sign
         !----------------------------------------------
         stat = 23 !! initialize error status with any number > 0
         !----------------------------------------------
         ! Find first non white space
         p = shift_to_nonwhitespace(s)
+        !----------------------------------------------
+        ! Verify leading sign
+        sign = 1
+        if(p<=len(s)) then
+            if(iachar(s(p:p)) == minus_sign+digit_0 ) then
+                sign = -1
+                p = p + 1
+            else if(iachar(s(p:p)) == plus_sign+digit_0 ) then
+                p = p + 1
+            end if
+        else
+            return
+        end if
         !----------------------------------------------
         v = 0
         do while( p<=len(s) )
@@ -290,9 +284,13 @@ module stdlib_str2num
                 exit
             end if
         end do
-        stat = 0
+        if(v >= 0) then
+            v = sign * v
+            stat = 0
+        else
+            stat = -1 !! Indicates integer overflow
+        end if
     end subroutine
-
     elemental subroutine to_int16_base(s,v,p,stat)
         !! Return an int16 integer
         ! -- In/out Variables
@@ -301,12 +299,26 @@ module stdlib_str2num
         integer(int8), intent(out)  :: p !! position within the number
         integer(int8), intent(out)  :: stat !! status upon succes or failure to read
         ! -- Internal Variables
-        integer(int8)  :: val 
+        integer(int8)  :: val
+        integer(int8) :: sign
         !----------------------------------------------
         stat = 23 !! initialize error status with any number > 0
         !----------------------------------------------
         ! Find first non white space
         p = shift_to_nonwhitespace(s)
+        !----------------------------------------------
+        ! Verify leading sign
+        sign = 1
+        if(p<=len(s)) then
+            if(iachar(s(p:p)) == minus_sign+digit_0 ) then
+                sign = -1
+                p = p + 1
+            else if(iachar(s(p:p)) == plus_sign+digit_0 ) then
+                p = p + 1
+            end if
+        else
+            return
+        end if
         !----------------------------------------------
         v = 0
         do while( p<=len(s) )
@@ -318,9 +330,13 @@ module stdlib_str2num
                 exit
             end if
         end do
-        stat = 0
+        if(v >= 0) then
+            v = sign * v
+            stat = 0
+        else
+            stat = -1 !! Indicates integer overflow
+        end if
     end subroutine
-
     elemental subroutine to_int32_base(s,v,p,stat)
         !! Return an int32 integer
         ! -- In/out Variables
@@ -329,12 +345,26 @@ module stdlib_str2num
         integer(int8), intent(out)  :: p !! position within the number
         integer(int8), intent(out)  :: stat !! status upon succes or failure to read
         ! -- Internal Variables
-        integer(int8)  :: val 
+        integer(int8)  :: val
+        integer(int8) :: sign
         !----------------------------------------------
         stat = 23 !! initialize error status with any number > 0
         !----------------------------------------------
         ! Find first non white space
         p = shift_to_nonwhitespace(s)
+        !----------------------------------------------
+        ! Verify leading sign
+        sign = 1
+        if(p<=len(s)) then
+            if(iachar(s(p:p)) == minus_sign+digit_0 ) then
+                sign = -1
+                p = p + 1
+            else if(iachar(s(p:p)) == plus_sign+digit_0 ) then
+                p = p + 1
+            end if
+        else
+            return
+        end if
         !----------------------------------------------
         v = 0
         do while( p<=len(s) )
@@ -346,9 +376,13 @@ module stdlib_str2num
                 exit
             end if
         end do
-        stat = 0
+        if(v >= 0) then
+            v = sign * v
+            stat = 0
+        else
+            stat = -1 !! Indicates integer overflow
+        end if
     end subroutine
-
     elemental subroutine to_int64_base(s,v,p,stat)
         !! Return an int64 integer
         ! -- In/out Variables
@@ -357,12 +391,26 @@ module stdlib_str2num
         integer(int8), intent(out)  :: p !! position within the number
         integer(int8), intent(out)  :: stat !! status upon succes or failure to read
         ! -- Internal Variables
-        integer(int8)  :: val 
+        integer(int8)  :: val
+        integer(int8) :: sign
         !----------------------------------------------
         stat = 23 !! initialize error status with any number > 0
         !----------------------------------------------
         ! Find first non white space
         p = shift_to_nonwhitespace(s)
+        !----------------------------------------------
+        ! Verify leading sign
+        sign = 1
+        if(p<=len(s)) then
+            if(iachar(s(p:p)) == minus_sign+digit_0 ) then
+                sign = -1
+                p = p + 1
+            else if(iachar(s(p:p)) == plus_sign+digit_0 ) then
+                p = p + 1
+            end if
+        else
+            return
+        end if
         !----------------------------------------------
         v = 0
         do while( p<=len(s) )
@@ -374,9 +422,13 @@ module stdlib_str2num
                 exit
             end if
         end do
-        stat = 0
+        if(v >= 0) then
+            v = sign * v
+            stat = 0
+        else
+            stat = -1 !! Indicates integer overflow
+        end if
     end subroutine
-
 
     elemental subroutine to_sp_base(s,v,p,stat)
         integer, parameter :: wp    = sp
@@ -410,10 +462,12 @@ module stdlib_str2num
         ! Find first non white space
         p = shift_to_nonwhitespace(s)
         !----------------------------------------------
-        ! Verify leading negative
+        ! Verify leading sign
         sign = 1
         if( iachar(s(p:p)) == minus_sign+digit_0 ) then
             sign = -1
+            p = p + 1
+        else if( iachar(s(p:p)) == plus_sign+digit_0 ) then
             p = p + 1
         end if
         if( iachar(s(p:p)) == Inf ) then
@@ -508,10 +562,12 @@ module stdlib_str2num
         ! Find first non white space
         p = shift_to_nonwhitespace(s)
         !----------------------------------------------
-        ! Verify leading negative
+        ! Verify leading sign
         sign = 1
         if( iachar(s(p:p)) == minus_sign+digit_0 ) then
             sign = -1
+            p = p + 1
+        else if( iachar(s(p:p)) == plus_sign+digit_0 ) then
             p = p + 1
         end if
         if( iachar(s(p:p)) == Inf ) then

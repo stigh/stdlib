@@ -3,12 +3,12 @@ module stdlib_linalg_state
      !!
      !! Provides a state/error handling derived type for advanced error handling of
      !! BLAS/LAPACK based linear algebra procedures. All procedures are pure.
-     !! ([Specification](../page/specs/stdlib_linalg.html))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      use stdlib_linalg_constants,only: ilp
      use stdlib_kinds, only: int8, int16, int32, int64, sp, dp, xdp, qp, lk
      use stdlib_error, only: state_type, operator(==), operator(/=), operator(<), operator(>), &
          operator(<=), operator(>=), STDLIB_SUCCESS, STDLIB_VALUE_ERROR, STDLIB_LINALG_ERROR, STDLIB_INTERNAL_ERROR
-     use stdlib_io, only: FMT_REAL_SP, FMT_REAL_DP, FMT_REAL_QP, FMT_COMPLEX_SP, FMT_COMPLEX_DP, &
+     use stdlib_io_aux, only: FMT_REAL_SP, FMT_REAL_DP, FMT_REAL_QP, FMT_COMPLEX_SP, FMT_COMPLEX_DP, &
          FMT_COMPLEX_QP, FMT_REAL_XDP, FMT_COMPLEX_XDP
      implicit none
      private
@@ -71,17 +71,25 @@ module stdlib_linalg_state
      end function linalg_message
 
      !> Flow control: on output flag present, return it; otherwise, halt on error
-     pure subroutine linalg_error_handling(ierr,ierr_out)
+     !> If where_at is provided, update the error location before returning/stopping
+     pure subroutine linalg_error_handling(ierr,ierr_out,where_at)
          type(linalg_state_type),intent(in) :: ierr
          type(linalg_state_type),optional,intent(out) :: ierr_out
+         character(len=*),optional,intent(in) :: where_at
 
          character(len=:),allocatable :: err_msg
+         type(linalg_state_type) :: local_err
 
          if (present(ierr_out)) then
              ! Return error flag
              ierr_out = ierr
+             ! Update location if requested (update_location handles optional internally)
+             call ierr_out%update_location(where_at)
          elseif (ierr%error()) then
-             err_msg = ierr%print()
+             ! Use local copy to update location, then print
+             local_err = ierr
+             call local_err%update_location(where_at)
+             err_msg = local_err%print()
              error stop err_msg
          end if
 

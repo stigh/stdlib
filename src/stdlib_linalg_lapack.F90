@@ -2712,6 +2712,71 @@ module stdlib_linalg_lapack
 #endif
           end interface geqrt3
 
+          interface geqp3
+          !! GEQP3 computes a QR factorization with column pivoting of a real or complex
+          !! M-by-N matrix A:
+          !!
+          !!    A * P = Q * R,
+          !!
+          !! where:
+          !! Q is an M-by-min(M, N) orthogonal matrix
+          !! R is an min(M, N)-by-N upper triangular matrix;
+#ifdef STDLIB_EXTERNAL_LAPACK
+            pure subroutine sgeqp3(m, n, a, lda, jpvt, tau, work, lwork, info)
+                import sp, dp, qp, ilp, lk
+                implicit none
+                integer(ilp), intent(in) :: m, n, lda, lwork
+                integer(ilp), intent(out) :: info
+                integer(ilp), intent(inout) :: jpvt(*)
+                real(sp), intent(inout) :: a(lda, *)
+                real(sp), intent(out) :: tau(*), work(*)
+            end subroutine sgeqp3
+#else
+            module procedure stdlib_sgeqp3
+#endif
+#ifdef STDLIB_EXTERNAL_LAPACK
+            pure subroutine dgeqp3(m, n, a, lda, jpvt, tau, work, lwork, info)
+                import sp, dp, qp, ilp, lk
+                implicit none
+                integer(ilp), intent(in) :: m, n, lda, lwork
+                integer(ilp), intent(out) :: info
+                integer(ilp), intent(inout) :: jpvt(*)
+                real(dp), intent(inout) :: a(lda, *)
+                real(dp), intent(out) :: tau(*), work(*)
+            end subroutine dgeqp3
+#else
+            module procedure stdlib_dgeqp3
+#endif
+#ifdef STDLIB_EXTERNAL_LAPACK
+            pure subroutine cgeqp3(m, n, a, lda, jpvt, tau, work, lwork, rwork, info)
+                import sp, dp, qp, ilp, lk
+                implicit none
+                integer(ilp), intent(in) :: m, n, lda, lwork
+                integer(ilp), intent(out) :: info
+                integer(ilp), intent(inout) :: jpvt(*)
+                complex(sp), intent(inout) :: a(lda, *)
+                complex(sp), intent(out) :: tau(*), work(*)
+                real(sp), intent(out) :: rwork(*)
+            end subroutine cgeqp3
+#else
+            module procedure stdlib_cgeqp3
+#endif
+#ifdef STDLIB_EXTERNAL_LAPACK
+            pure subroutine zgeqp3(m, n, a, lda, jpvt, tau, work, lwork, rwork, info)
+                import sp, dp, qp, ilp, lk
+                implicit none
+                integer(ilp), intent(in) :: m, n, lda, lwork
+                integer(ilp), intent(out) :: info
+                integer(ilp), intent(inout) :: jpvt(*)
+                complex(dp), intent(inout) :: a(lda, *)
+                complex(dp), intent(out) :: tau(*), work(*)
+                real(dp), intent(out) :: rwork(*)
+            end subroutine zgeqp3
+#else
+            module procedure stdlib_zgeqp3
+#endif
+          end interface geqp3
+
           interface gerfs
           !! GERFS improves the computed solution to a system of linear
           !! equations and provides error bounds and backward error estimates for
@@ -6921,8 +6986,8 @@ module stdlib_linalg_lapack
 
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(dp), intent(in) :: alpha,beta,ab(ldab,*),x(*)
                     integer(ilp), intent(in) :: incx,incy,ldab,m,n,kl,ku,trans
+                    real(dp), intent(in) :: alpha,beta,ab(ldab,*),x(*)
                     real(dp), intent(inout) :: y(*)
                end subroutine dla_gbamv
 #else
@@ -6933,8 +6998,8 @@ module stdlib_linalg_lapack
 
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(sp), intent(in) :: alpha,beta,ab(ldab,*),x(*)
                     integer(ilp), intent(in) :: incx,incy,ldab,m,n,kl,ku,trans
+                    real(sp), intent(in) :: alpha,beta,ab(ldab,*),x(*)
                     real(sp), intent(inout) :: y(*)
                end subroutine sla_gbamv
 #else
@@ -7117,8 +7182,8 @@ module stdlib_linalg_lapack
                subroutine dla_geamv ( trans, m, n, alpha, a, lda, x, incx, beta,y, incy )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(dp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     integer(ilp), intent(in) :: incx,incy,lda,m,n,trans
+                    real(dp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     real(dp), intent(inout) :: y(*)
                end subroutine dla_geamv
 #else
@@ -7128,8 +7193,8 @@ module stdlib_linalg_lapack
                subroutine sla_geamv( trans, m, n, alpha, a, lda, x, incx, beta,y, incy )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(sp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     integer(ilp), intent(in) :: incx,incy,lda,m,n,trans
+                    real(sp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     real(sp), intent(inout) :: y(*)
                end subroutine sla_geamv
 #else
@@ -7609,8 +7674,8 @@ module stdlib_linalg_lapack
                subroutine dla_syamv( uplo, n, alpha, a, lda, x, incx, beta, y,incy )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(dp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     integer(ilp), intent(in) :: incx,incy,lda,n,uplo
+                    real(dp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     real(dp), intent(inout) :: y(*)
                end subroutine dla_syamv
 #else
@@ -7620,8 +7685,8 @@ module stdlib_linalg_lapack
                subroutine sla_syamv( uplo, n, alpha, a, lda, x, incx, beta, y,incy )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(sp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     integer(ilp), intent(in) :: incx,incy,lda,n,uplo
+                    real(sp), intent(in) :: alpha,beta,a(lda,*),x(*)
                     real(sp), intent(inout) :: y(*)
                end subroutine sla_syamv
 #else
@@ -11210,8 +11275,8 @@ module stdlib_linalg_lapack
                pure subroutine claqr1( n, h, ldh, s1, s2, v )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    complex(sp), intent(in) :: s1,s2,h(ldh,*)
                     integer(ilp), intent(in) :: ldh,n
+                    complex(sp), intent(in) :: s1,s2,h(ldh,*)
                     complex(sp), intent(out) :: v(*)
                end subroutine claqr1
 #else
@@ -11221,8 +11286,8 @@ module stdlib_linalg_lapack
                pure subroutine dlaqr1( n, h, ldh, sr1, si1, sr2, si2, v )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(dp), intent(in) :: si1,si2,sr1,sr2,h(ldh,*)
                     integer(ilp), intent(in) :: ldh,n
+                    real(dp), intent(in) :: si1,si2,sr1,sr2,h(ldh,*)
                     real(dp), intent(out) :: v(*)
                end subroutine dlaqr1
 #else
@@ -11232,8 +11297,8 @@ module stdlib_linalg_lapack
                pure subroutine slaqr1( n, h, ldh, sr1, si1, sr2, si2, v )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(sp), intent(in) :: si1,si2,sr1,sr2,h(ldh,*)
                     integer(ilp), intent(in) :: ldh,n
+                    real(sp), intent(in) :: si1,si2,sr1,sr2,h(ldh,*)
                     real(sp), intent(out) :: v(*)
                end subroutine slaqr1
 #else
@@ -11243,8 +11308,8 @@ module stdlib_linalg_lapack
                pure subroutine zlaqr1( n, h, ldh, s1, s2, v )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    complex(dp), intent(in) :: s1,s2,h(ldh,*)
                     integer(ilp), intent(in) :: ldh,n
+                    complex(dp), intent(in) :: s1,s2,h(ldh,*)
                     complex(dp), intent(out) :: v(*)
                end subroutine zlaqr1
 #else
@@ -13378,6 +13443,16 @@ module stdlib_linalg_lapack
 #endif
           end interface lascl
 
+          interface lascl2
+          !! LASCL2 performs a diagonal scaling on a matrix:
+          !! X(i,j) = D(i) * X(i,j), for i = 1,...,M and j = 1,...,N.
+          !! D is a vector of length M containing the diagonal scaling factors.
+               module procedure stdlib_slascl2
+               module procedure stdlib_dlascl2
+               module procedure stdlib_clascl2
+               module procedure stdlib_zlascl2
+          end interface lascl2
+
           interface lasd0
           !! Using a divide and conquer approach, LASD0: computes the singular
           !! value decomposition (SVD) of a real upper bidiagonal N-by-M
@@ -13587,9 +13662,8 @@ module stdlib_linalg_lapack
                          info )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    integer(ilp), intent(out) :: givptr,info,k,givcol(ldgcol,*),iwork(*),perm(*)
-
                     integer(ilp), intent(in) :: icompq,ldgcol,ldgnum,nl,nr,sqre
+                    integer(ilp), intent(out) :: givptr,info,k,givcol(ldgcol,*),iwork(*),perm(*)
                     real(dp), intent(inout) :: alpha,beta,d(*),vf(*),vl(*)
                     real(dp), intent(out) :: c,s,difl(*),difr(*),givnum(ldgnum,*),poles(ldgnum,*),&
                               work(*),z(*)
@@ -13604,9 +13678,8 @@ module stdlib_linalg_lapack
                          info )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    integer(ilp), intent(out) :: givptr,info,k,givcol(ldgcol,*),iwork(*),perm(*)
-
                     integer(ilp), intent(in) :: icompq,ldgcol,ldgnum,nl,nr,sqre
+                    integer(ilp), intent(out) :: givptr,info,k,givcol(ldgcol,*),iwork(*),perm(*)
                     real(sp), intent(inout) :: alpha,beta,d(*),vf(*),vl(*)
                     real(sp), intent(out) :: c,s,difl(*),difr(*),givnum(ldgnum,*),poles(ldgnum,*),&
                               work(*),z(*)
@@ -13631,9 +13704,9 @@ module stdlib_linalg_lapack
                          info )
                     import sp,dp,qp,ilp,lk
                     implicit none
+                    integer(ilp), intent(in) :: icompq,ldgcol,ldgnum,nl,nr,sqre
                     integer(ilp), intent(out) :: givptr,info,k,givcol(ldgcol,*),idx(*),idxp(*),&
                               perm(*)
-                    integer(ilp), intent(in) :: icompq,ldgcol,ldgnum,nl,nr,sqre
                     real(dp), intent(in) :: alpha,beta
                     real(dp), intent(out) :: c,s,dsigma(*),givnum(ldgnum,*),vfw(*),vlw(*),z(*),zw(&
                               *)
@@ -13649,9 +13722,9 @@ module stdlib_linalg_lapack
                          info )
                     import sp,dp,qp,ilp,lk
                     implicit none
+                    integer(ilp), intent(in) :: icompq,ldgcol,ldgnum,nl,nr,sqre
                     integer(ilp), intent(out) :: givptr,info,k,givcol(ldgcol,*),idx(*),idxp(*),&
                               perm(*)
-                    integer(ilp), intent(in) :: icompq,ldgcol,ldgnum,nl,nr,sqre
                     real(sp), intent(in) :: alpha,beta
                     real(sp), intent(out) :: c,s,dsigma(*),givnum(ldgnum,*),vfw(*),vlw(*),z(*),zw(&
                               *)
@@ -18152,8 +18225,8 @@ module stdlib_linalg_lapack
                     import sp,dp,qp,ilp,lk
                     implicit none
                     real(sp), intent(in) :: tol
-                    integer(ilp), intent(out) :: info,rank,piv(n)
                     integer(ilp), intent(in) :: lda,n
+                    integer(ilp), intent(out) :: info,rank,piv(n)
                     character, intent(in) :: uplo
                     complex(sp), intent(inout) :: a(lda,*)
                     real(sp), intent(out) :: work(2*n)
@@ -18166,8 +18239,8 @@ module stdlib_linalg_lapack
                     import sp,dp,qp,ilp,lk
                     implicit none
                     real(dp), intent(in) :: tol
-                    integer(ilp), intent(out) :: info,rank,piv(n)
                     integer(ilp), intent(in) :: lda,n
+                    integer(ilp), intent(out) :: info,rank,piv(n)
                     character, intent(in) :: uplo
                     real(dp), intent(inout) :: a(lda,*)
                     real(dp), intent(out) :: work(2*n)
@@ -18180,8 +18253,8 @@ module stdlib_linalg_lapack
                     import sp,dp,qp,ilp,lk
                     implicit none
                     real(sp), intent(in) :: tol
-                    integer(ilp), intent(out) :: info,rank,piv(n)
                     integer(ilp), intent(in) :: lda,n
+                    integer(ilp), intent(out) :: info,rank,piv(n)
                     character, intent(in) :: uplo
                     real(sp), intent(inout) :: a(lda,*)
                     real(sp), intent(out) :: work(2*n)
@@ -18194,8 +18267,8 @@ module stdlib_linalg_lapack
                     import sp,dp,qp,ilp,lk
                     implicit none
                     real(dp), intent(in) :: tol
-                    integer(ilp), intent(out) :: info,rank,piv(n)
                     integer(ilp), intent(in) :: lda,n
+                    integer(ilp), intent(out) :: info,rank,piv(n)
                     character, intent(in) :: uplo
                     complex(dp), intent(inout) :: a(lda,*)
                     real(dp), intent(out) :: work(2*n)
@@ -18898,8 +18971,8 @@ module stdlib_linalg_lapack
                pure subroutine dsfrk( transr, uplo, trans, n, k, alpha, a, lda, beta,c )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(dp), intent(in) :: alpha,beta,a(lda,*)
                     integer(ilp), intent(in) :: k,lda,n
+                    real(dp), intent(in) :: alpha,beta,a(lda,*)
                     character, intent(in) :: trans,transr,uplo
                     real(dp), intent(inout) :: c(*)
                end subroutine dsfrk
@@ -18910,8 +18983,8 @@ module stdlib_linalg_lapack
                pure subroutine ssfrk( transr, uplo, trans, n, k, alpha, a, lda, beta,c )
                     import sp,dp,qp,ilp,lk
                     implicit none
-                    real(sp), intent(in) :: alpha,beta,a(lda,*)
                     integer(ilp), intent(in) :: k,lda,n
+                    real(sp), intent(in) :: alpha,beta,a(lda,*)
                     character, intent(in) :: trans,transr,uplo
                     real(sp), intent(inout) :: c(*)
                end subroutine ssfrk
