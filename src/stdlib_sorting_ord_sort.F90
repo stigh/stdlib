@@ -1,7 +1,8 @@
+#include "macros.inc"
 
 
 
-!! Licensing:
+!! ## Licensing
 !!
 !! This file is subjec† both to the Fortran Standard Library license, and
 !! to additional licensing requirements as it contains translations of
@@ -152,6 +153,7 @@ contains
         endif
 
     end subroutine char_ord_sort
+#if STDLIB_BITSETS
     module subroutine bitset_64_ord_sort( array, work, reverse )
         type(bitset_64), intent(inout)         :: array(0:)
         type(bitset_64), intent(out), optional :: work(0:)
@@ -164,6 +166,8 @@ contains
         endif
 
     end subroutine bitset_64_ord_sort
+#endif
+#if STDLIB_BITSETS
     module subroutine bitset_large_ord_sort( array, work, reverse )
         type(bitset_large), intent(inout)         :: array(0:)
         type(bitset_large), intent(out), optional :: work(0:)
@@ -176,6 +180,7 @@ contains
         endif
 
     end subroutine bitset_large_ord_sort
+#endif
 
 
     subroutine int8_increase_ord_sort( array, work )
@@ -206,6 +211,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int8_increase_ord_sort: work array is too small."
@@ -547,6 +554,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int16_increase_ord_sort: work array is too small."
@@ -888,6 +897,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int32_increase_ord_sort: work array is too small."
@@ -1229,6 +1240,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int64_increase_ord_sort: work array is too small."
@@ -1570,6 +1583,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "sp_increase_ord_sort: work array is too small."
@@ -1911,6 +1926,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "dp_increase_ord_sort: work array is too small."
@@ -2252,6 +2269,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "string_type_increase_ord_sort: work array is too small."
@@ -2593,6 +2612,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "char_increase_ord_sort: work array is too small."
@@ -2906,6 +2927,7 @@ contains
 
     end subroutine char_increase_ord_sort
 
+#if STDLIB_BITSETS
 
     subroutine bitset_64_increase_ord_sort( array, work )
 ! A translation to Fortran 2008, of the `"Rust" sort` algorithm found in
@@ -2935,6 +2957,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "bitset_64_increase_ord_sort: work array is too small."
@@ -3247,6 +3271,8 @@ contains
 
     end subroutine bitset_64_increase_ord_sort
 
+#endif
+#if STDLIB_BITSETS
 
     subroutine bitset_large_increase_ord_sort( array, work )
 ! A translation to Fortran 2008, of the `"Rust" sort` algorithm found in
@@ -3276,6 +3302,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "bitset_large_increase_ord_sort: work array is too small."
@@ -3588,6 +3616,7 @@ contains
 
     end subroutine bitset_large_increase_ord_sort
 
+#endif
 
     subroutine int8_decrease_ord_sort( array, work )
 ! A translation to Fortran 2008, of the `"Rust" sort` algorithm found in
@@ -3617,6 +3646,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int8_decrease_ord_sort: work array is too small."
@@ -3958,6 +3989,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int16_decrease_ord_sort: work array is too small."
@@ -4299,6 +4332,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int32_decrease_ord_sort: work array is too small."
@@ -4640,6 +4675,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "int64_decrease_ord_sort: work array is too small."
@@ -4981,6 +5018,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "sp_decrease_ord_sort: work array is too small."
@@ -5322,6 +5361,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "dp_decrease_ord_sort: work array is too small."
@@ -5663,6 +5704,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "string_type_decrease_ord_sort: work array is too small."
@@ -6004,6 +6047,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "char_decrease_ord_sort: work array is too small."
@@ -6317,6 +6362,7 @@ contains
 
     end subroutine char_decrease_ord_sort
 
+#if STDLIB_BITSETS
 
     subroutine bitset_64_decrease_ord_sort( array, work )
 ! A translation to Fortran 2008, of the `"Rust" sort` algorithm found in
@@ -6346,6 +6392,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "bitset_64_decrease_ord_sort: work array is too small."
@@ -6658,6 +6706,8 @@ contains
 
     end subroutine bitset_64_decrease_ord_sort
 
+#endif
+#if STDLIB_BITSETS
 
     subroutine bitset_large_decrease_ord_sort( array, work )
 ! A translation to Fortran 2008, of the `"Rust" sort` algorithm found in
@@ -6687,6 +6737,8 @@ contains
         integer :: stat
 
         array_size = size( array, kind=int_index )
+
+! If necessary allocate buffers to serve as scratch memory.
         if ( present(work) ) then
             if ( size(work, kind=int_index) < array_size/2 ) then
                 error stop "bitset_large_decrease_ord_sort: work array is too small."
@@ -6999,6 +7051,7 @@ contains
 
     end subroutine bitset_large_decrease_ord_sort
 
+#endif
 
 end submodule stdlib_sorting_ord_sort
 

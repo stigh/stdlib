@@ -2,6 +2,7 @@
 !!
 ! This code was modified from https://github.com/jalvesz/FSPARSE by its author: Alves Jose
 module stdlib_sparse_conversion
+    use stdlib_optval, only: optval
     use stdlib_sorting, only: sort
     use stdlib_sparse_constants
     use stdlib_sparse_kinds
@@ -22,7 +23,7 @@ module stdlib_sparse_conversion
     !! Conversion from dense to coo
     !! Enables extracting the non-zero elements of a dense 2D matrix and
     !! storing those values in a COO format. The coo matrix is (re)allocated on the fly.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface dense2coo
         module procedure :: dense2coo_sp
         module procedure :: dense2coo_dp
@@ -36,7 +37,7 @@ module stdlib_sparse_conversion
     !! Conversion from coo to dense
     !! Enables creating a dense 2D matrix from the non-zero values stored in a COO format
     !! The dense matrix can be allocated on the fly if not pre-allocated by the user.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface coo2dense
         module procedure :: coo2dense_sp
         module procedure :: coo2dense_dp
@@ -50,7 +51,7 @@ module stdlib_sparse_conversion
     !! Conversion from coo to csr
     !! Enables transferring data from a COO matrix to a CSR matrix
     !! under the hypothesis that the COO is already ordered.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface coo2csr
         module procedure :: coo2csr_sp
         module procedure :: coo2csr_dp
@@ -64,7 +65,7 @@ module stdlib_sparse_conversion
     !! Conversion from coo to csc
     !! Enables transferring data from a COO matrix to a CSC matrix
     !! under the hypothesis that the COO is already ordered.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface coo2csc
         module procedure :: coo2csc_sp
         module procedure :: coo2csc_dp
@@ -78,7 +79,7 @@ module stdlib_sparse_conversion
     !! Conversion from csr to dense
     !! Enables creating a dense 2D matrix from the non-zero values stored in a CSR format
     !! The dense matrix can be allocated on the fly if not pre-allocated by the user.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface csr2dense
         module procedure :: csr2dense_sp
         module procedure :: csr2dense_dp
@@ -86,13 +87,27 @@ module stdlib_sparse_conversion
         module procedure :: csr2dense_cdp
     end interface
     public :: csr2dense
+    
+    !! version: experimental
+    !!
+    !! Conversion from csc to dense
+    !! Enables creating a dense 2D matrix from the non-zero values stored in a CSC format
+    !! The dense matrix can be allocated on the fly if not pre-allocated by the user.
+    !! Specifications: :doc:`/specs/stdlib_sparse`
+    interface csc2dense
+        module procedure :: csc2dense_sp
+        module procedure :: csc2dense_dp
+        module procedure :: csc2dense_csp
+        module procedure :: csc2dense_cdp
+    end interface
+    public :: csc2dense
 
     !! version: experimental
     !!
     !! Conversion from csr to coo
     !! Enables transferring data from a CSR matrix to a COO matrix
     !! under the hypothesis that the CSR is already ordered.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface csr2coo
         module procedure :: csr2coo_sp
         module procedure :: csr2coo_dp
@@ -106,7 +121,7 @@ module stdlib_sparse_conversion
     !! Conversion from csr to ell
     !! Enables transferring data from a CSR matrix to a ELL matrix
     !! under the hypothesis that the CSR is already ordered.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface csr2ell
         module procedure :: csr2ell_sp
         module procedure :: csr2ell_dp
@@ -120,7 +135,7 @@ module stdlib_sparse_conversion
     !! Conversion from csr to SELL-C
     !! Enables transferring data from a CSR matrix to a SELL-C matrix
     !! It takes an optional parameter to decide the chunck size 4, 8 or 16
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface csr2sellc
         module procedure :: csr2sellc_sp
         module procedure :: csr2sellc_dp
@@ -134,7 +149,7 @@ module stdlib_sparse_conversion
     !! Conversion from csc to coo
     !! Enables transferring data from a CSC matrix to a COO matrix
     !! under the hypothesis that the CSC is already ordered.
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface csc2coo
         module procedure :: csc2coo_sp
         module procedure :: csc2coo_dp
@@ -146,7 +161,7 @@ module stdlib_sparse_conversion
     !! version: experimental
     !!
     !! Extraction of diagonal values
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface diag
         module procedure :: dense2diagonal_sp
         module procedure :: coo2diagonal_sp
@@ -174,23 +189,27 @@ module stdlib_sparse_conversion
     !! version: experimental
     !!
     !! Enable creating a sparse matrix from ijv (row,col,data) triplet
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     interface from_ijv
         module procedure :: coo_from_ijv_type
         module procedure :: coo_from_ijv_sp
         module procedure :: csr_from_ijv_sp
+        module procedure :: csc_from_ijv_sp
         module procedure :: ell_from_ijv_sp
         module procedure :: sellc_from_ijv_sp
         module procedure :: coo_from_ijv_dp
         module procedure :: csr_from_ijv_dp
+        module procedure :: csc_from_ijv_dp
         module procedure :: ell_from_ijv_dp
         module procedure :: sellc_from_ijv_dp
         module procedure :: coo_from_ijv_csp
         module procedure :: csr_from_ijv_csp
+        module procedure :: csc_from_ijv_csp
         module procedure :: ell_from_ijv_csp
         module procedure :: sellc_from_ijv_csp
         module procedure :: coo_from_ijv_cdp
         module procedure :: csr_from_ijv_cdp
+        module procedure :: csc_from_ijv_cdp
         module procedure :: ell_from_ijv_cdp
         module procedure :: sellc_from_ijv_cdp
     end interface
@@ -306,7 +325,7 @@ contains
         real(sp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: idx
 
-        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%nrows),source=zero_sp)
+        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%ncols),source=zero_sp)
         do concurrent(idx = 1:COO%nnz)
             dense( COO%index(1,idx) , COO%index(2,idx) ) = COO%data(idx)
         end do
@@ -317,7 +336,7 @@ contains
         real(dp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: idx
 
-        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%nrows),source=zero_dp)
+        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%ncols),source=zero_dp)
         do concurrent(idx = 1:COO%nnz)
             dense( COO%index(1,idx) , COO%index(2,idx) ) = COO%data(idx)
         end do
@@ -328,7 +347,7 @@ contains
         complex(sp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: idx
 
-        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%nrows),source=zero_csp)
+        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%ncols),source=zero_csp)
         do concurrent(idx = 1:COO%nnz)
             dense( COO%index(1,idx) , COO%index(2,idx) ) = COO%data(idx)
         end do
@@ -339,17 +358,26 @@ contains
         complex(dp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: idx
 
-        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%nrows),source=zero_cdp)
+        if(.not.allocated(dense)) allocate(dense(COO%nrows,COO%ncols),source=zero_cdp)
         do concurrent(idx = 1:COO%nnz)
             dense( COO%index(1,idx) , COO%index(2,idx) ) = COO%data(idx)
         end do
     end subroutine
 
 
-    subroutine coo2csr_sp(COO,CSR)
-        type(COO_sp_type), intent(in)  :: COO
-        type(CSR_sp_type), intent(out) :: CSR
+    subroutine coo2csr_sp(COO, CSR, sort_data)
+        type(COO_sp_type), intent(inout) :: COO
+        type(CSR_sp_type), intent(out)   :: CSR
+        logical, intent(in), optional :: sort_data
+        logical :: sort_data_
         integer(ilp) :: i
+
+        sort_data_ = optval(x=sort_data, default=.false.)
+
+        if(sort_data_) then
+            call sort_coo_unique_sp( COO%index, COO%data, COO%nnz, COO%nrows, COO%ncols )
+            COO%is_sorted = .true.
+        end if
 
         CSR%nnz = COO%nnz; CSR%nrows = COO%nrows; CSR%ncols = COO%ncols
         CSR%storage = COO%storage
@@ -373,10 +401,19 @@ contains
         end do
     end subroutine
 
-    subroutine coo2csr_dp(COO,CSR)
-        type(COO_dp_type), intent(in)  :: COO
-        type(CSR_dp_type), intent(out) :: CSR
+    subroutine coo2csr_dp(COO, CSR, sort_data)
+        type(COO_dp_type), intent(inout) :: COO
+        type(CSR_dp_type), intent(out)   :: CSR
+        logical, intent(in), optional :: sort_data
+        logical :: sort_data_
         integer(ilp) :: i
+
+        sort_data_ = optval(x=sort_data, default=.false.)
+
+        if(sort_data_) then
+            call sort_coo_unique_dp( COO%index, COO%data, COO%nnz, COO%nrows, COO%ncols )
+            COO%is_sorted = .true.
+        end if
 
         CSR%nnz = COO%nnz; CSR%nrows = COO%nrows; CSR%ncols = COO%ncols
         CSR%storage = COO%storage
@@ -400,10 +437,19 @@ contains
         end do
     end subroutine
 
-    subroutine coo2csr_csp(COO,CSR)
-        type(COO_csp_type), intent(in)  :: COO
-        type(CSR_csp_type), intent(out) :: CSR
+    subroutine coo2csr_csp(COO, CSR, sort_data)
+        type(COO_csp_type), intent(inout) :: COO
+        type(CSR_csp_type), intent(out)   :: CSR
+        logical, intent(in), optional :: sort_data
+        logical :: sort_data_
         integer(ilp) :: i
+
+        sort_data_ = optval(x=sort_data, default=.false.)
+
+        if(sort_data_) then
+            call sort_coo_unique_csp( COO%index, COO%data, COO%nnz, COO%nrows, COO%ncols )
+            COO%is_sorted = .true.
+        end if
 
         CSR%nnz = COO%nnz; CSR%nrows = COO%nrows; CSR%ncols = COO%ncols
         CSR%storage = COO%storage
@@ -427,10 +473,19 @@ contains
         end do
     end subroutine
 
-    subroutine coo2csr_cdp(COO,CSR)
-        type(COO_cdp_type), intent(in)  :: COO
-        type(CSR_cdp_type), intent(out) :: CSR
+    subroutine coo2csr_cdp(COO, CSR, sort_data)
+        type(COO_cdp_type), intent(inout) :: COO
+        type(CSR_cdp_type), intent(out)   :: CSR
+        logical, intent(in), optional :: sort_data
+        logical :: sort_data_
         integer(ilp) :: i
+
+        sort_data_ = optval(x=sort_data, default=.false.)
+
+        if(sort_data_) then
+            call sort_coo_unique_cdp( COO%index, COO%data, COO%nnz, COO%nrows, COO%ncols )
+            COO%is_sorted = .true.
+        end if
 
         CSR%nnz = COO%nnz; CSR%nrows = COO%nrows; CSR%ncols = COO%ncols
         CSR%storage = COO%storage
@@ -469,8 +524,9 @@ contains
         temp(1,1:COO%nnz) = COO%index(2,1:COO%nnz)
         temp(2,1:COO%nnz) = COO%index(1,1:COO%nnz)
         allocate(data, source = COO%data )
+
         nnz = COO%nnz
-        call sort_coo_unique_sp( temp, data, nnz, COO%nrows, COO%ncols )
+        call sort_coo_unique_sp( temp, data, nnz, COO%ncols, COO%nrows )
 
         if( allocated(CSC%row) ) then
             CSC%row(1:COO%nnz)  = temp(2,1:COO%nnz)
@@ -505,8 +561,9 @@ contains
         temp(1,1:COO%nnz) = COO%index(2,1:COO%nnz)
         temp(2,1:COO%nnz) = COO%index(1,1:COO%nnz)
         allocate(data, source = COO%data )
+
         nnz = COO%nnz
-        call sort_coo_unique_dp( temp, data, nnz, COO%nrows, COO%ncols )
+        call sort_coo_unique_dp( temp, data, nnz, COO%ncols, COO%nrows )
 
         if( allocated(CSC%row) ) then
             CSC%row(1:COO%nnz)  = temp(2,1:COO%nnz)
@@ -541,8 +598,9 @@ contains
         temp(1,1:COO%nnz) = COO%index(2,1:COO%nnz)
         temp(2,1:COO%nnz) = COO%index(1,1:COO%nnz)
         allocate(data, source = COO%data )
+
         nnz = COO%nnz
-        call sort_coo_unique_csp( temp, data, nnz, COO%nrows, COO%ncols )
+        call sort_coo_unique_csp( temp, data, nnz, COO%ncols, COO%nrows )
 
         if( allocated(CSC%row) ) then
             CSC%row(1:COO%nnz)  = temp(2,1:COO%nnz)
@@ -577,8 +635,9 @@ contains
         temp(1,1:COO%nnz) = COO%index(2,1:COO%nnz)
         temp(2,1:COO%nnz) = COO%index(1,1:COO%nnz)
         allocate(data, source = COO%data )
+
         nnz = COO%nnz
-        call sort_coo_unique_cdp( temp, data, nnz, COO%nrows, COO%ncols )
+        call sort_coo_unique_cdp( temp, data, nnz, COO%ncols, COO%nrows )
 
         if( allocated(CSC%row) ) then
             CSC%row(1:COO%nnz)  = temp(2,1:COO%nnz)
@@ -605,7 +664,7 @@ contains
         real(sp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: i, j
 
-        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%nrows),source=zero_sp)
+        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%ncols),source=zero_sp)
         if( CSR%storage == sparse_full) then
             do i = 1, CSR%nrows
                 do j = CSR%rowptr(i), CSR%rowptr(i+1)-1
@@ -622,13 +681,13 @@ contains
             end do
         end if
     end subroutine
-
+    
     subroutine csr2dense_dp(CSR,dense)
         type(CSR_dp_type), intent(in) :: CSR
         real(dp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: i, j
 
-        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%nrows),source=zero_dp)
+        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%ncols),source=zero_dp)
         if( CSR%storage == sparse_full) then
             do i = 1, CSR%nrows
                 do j = CSR%rowptr(i), CSR%rowptr(i+1)-1
@@ -645,13 +704,13 @@ contains
             end do
         end if
     end subroutine
-
+    
     subroutine csr2dense_csp(CSR,dense)
         type(CSR_csp_type), intent(in) :: CSR
         complex(sp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: i, j
 
-        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%nrows),source=zero_csp)
+        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%ncols),source=zero_csp)
         if( CSR%storage == sparse_full) then
             do i = 1, CSR%nrows
                 do j = CSR%rowptr(i), CSR%rowptr(i+1)-1
@@ -668,13 +727,13 @@ contains
             end do
         end if
     end subroutine
-
+    
     subroutine csr2dense_cdp(CSR,dense)
         type(CSR_cdp_type), intent(in) :: CSR
         complex(dp), allocatable, intent(out) :: dense(:,:)
         integer(ilp) :: i, j
 
-        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%nrows),source=zero_cdp)
+        if(.not.allocated(dense)) allocate(dense(CSR%nrows,CSR%ncols),source=zero_cdp)
         if( CSR%storage == sparse_full) then
             do i = 1, CSR%nrows
                 do j = CSR%rowptr(i), CSR%rowptr(i+1)-1
@@ -687,6 +746,99 @@ contains
                     dense(i,CSR%col(j)) = CSR%data(j)
                     if( i == CSR%col(j) ) cycle
                     dense(CSR%col(j),i) = CSR%data(j)
+                end do
+            end do
+        end if
+    end subroutine
+    
+
+    subroutine csc2dense_sp(CSC,dense)
+        type(CSC_sp_type), intent(in) :: CSC
+        real(sp), allocatable, intent(out) :: dense(:,:)
+        integer(ilp) :: i, j
+
+        if(.not.allocated(dense)) allocate(dense(CSC%nrows,CSC%ncols),source=zero_sp)
+        if( CSC%storage == sparse_full) then
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                end do
+            end do
+        else
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                    if( j == CSC%row(i) ) cycle
+                    dense(j,CSC%row(i)) = CSC%data(i)
+                end do
+            end do
+        end if
+    end subroutine
+
+    subroutine csc2dense_dp(CSC,dense)
+        type(CSC_dp_type), intent(in) :: CSC
+        real(dp), allocatable, intent(out) :: dense(:,:)
+        integer(ilp) :: i, j
+
+        if(.not.allocated(dense)) allocate(dense(CSC%nrows,CSC%ncols),source=zero_dp)
+        if( CSC%storage == sparse_full) then
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                end do
+            end do
+        else
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                    if( j == CSC%row(i) ) cycle
+                    dense(j,CSC%row(i)) = CSC%data(i)
+                end do
+            end do
+        end if
+    end subroutine
+
+    subroutine csc2dense_csp(CSC,dense)
+        type(CSC_csp_type), intent(in) :: CSC
+        complex(sp), allocatable, intent(out) :: dense(:,:)
+        integer(ilp) :: i, j
+
+        if(.not.allocated(dense)) allocate(dense(CSC%nrows,CSC%ncols),source=zero_csp)
+        if( CSC%storage == sparse_full) then
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                end do
+            end do
+        else
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                    if( j == CSC%row(i) ) cycle
+                    dense(j,CSC%row(i)) = CSC%data(i)
+                end do
+            end do
+        end if
+    end subroutine
+
+    subroutine csc2dense_cdp(CSC,dense)
+        type(CSC_cdp_type), intent(in) :: CSC
+        complex(dp), allocatable, intent(out) :: dense(:,:)
+        integer(ilp) :: i, j
+
+        if(.not.allocated(dense)) allocate(dense(CSC%nrows,CSC%ncols),source=zero_cdp)
+        if( CSC%storage == sparse_full) then
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                end do
+            end do
+        else
+            do j = 1, CSC%ncols
+                do i = CSC%colptr(j), CSC%colptr(j+1)-1
+                    dense(CSC%row(i),j) = CSC%data(i)
+                    if( j == CSC%row(i) ) cycle
+                    dense(j,CSC%row(i)) = CSC%data(i)
                 end do
             end do
         end if
@@ -997,7 +1149,7 @@ contains
 
 
     subroutine csr2sellc_sp(CSR,SELLC,chunk)
-        !! csr2sellc: This function enables transfering data from a CSR matrix to a SELL-C matrix
+        !! Transfer data from a CSR matrix to a SELL-C matrix.
         !! This algorithm was gracefully provided by Ivan Privec and adapted by Jose Alves
         type(CSR_sp_type), intent(in)    :: CSR
         type(SELLC_sp_type), intent(out) :: SELLC
@@ -1060,7 +1212,7 @@ contains
     end subroutine
 
     subroutine csr2sellc_dp(CSR,SELLC,chunk)
-        !! csr2sellc: This function enables transfering data from a CSR matrix to a SELL-C matrix
+        !! Transfer data from a CSR matrix to a SELL-C matrix.
         !! This algorithm was gracefully provided by Ivan Privec and adapted by Jose Alves
         type(CSR_dp_type), intent(in)    :: CSR
         type(SELLC_dp_type), intent(out) :: SELLC
@@ -1123,7 +1275,7 @@ contains
     end subroutine
 
     subroutine csr2sellc_csp(CSR,SELLC,chunk)
-        !! csr2sellc: This function enables transfering data from a CSR matrix to a SELL-C matrix
+        !! Transfer data from a CSR matrix to a SELL-C matrix.
         !! This algorithm was gracefully provided by Ivan Privec and adapted by Jose Alves
         type(CSR_csp_type), intent(in)    :: CSR
         type(SELLC_csp_type), intent(out) :: SELLC
@@ -1186,7 +1338,7 @@ contains
     end subroutine
 
     subroutine csr2sellc_cdp(CSR,SELLC,chunk)
-        !! csr2sellc: This function enables transfering data from a CSR matrix to a SELL-C matrix
+        !! Transfer data from a CSR matrix to a SELL-C matrix.
         !! This algorithm was gracefully provided by Ivan Privec and adapted by Jose Alves
         type(CSR_cdp_type), intent(in)    :: CSR
         type(SELLC_cdp_type), intent(out) :: SELLC
@@ -1655,7 +1807,7 @@ contains
     !! version: experimental
     !!
     !! Transform COO matrix to canonical form with ordered and unique entries
-    !! [Specifications](../page/specs/stdlib_sparse.html#sparse_conversion)
+    !! Specifications: :doc:`/specs/stdlib_sparse`
     subroutine coo2ordered(COO,sort_data)
         class(COO_type), intent(inout) :: COO
         logical, intent(in), optional :: sort_data
@@ -1998,6 +2150,131 @@ contains
                 call from_ijv(COO,row,col,nrows=nrows_,ncols=ncols_)
             end if
             call coo2csr(COO,CSR)
+        end block
+    end subroutine
+
+    subroutine csc_from_ijv_sp(CSC,row,col,data,nrows,ncols)
+        type(CSC_sp_type), intent(inout) :: CSC
+        integer(ilp), intent(in) :: row(:)
+        integer(ilp), intent(in) :: col(:)
+        real(sp), intent(in), optional :: data(:)
+        integer(ilp), intent(in), optional :: nrows
+        integer(ilp), intent(in), optional :: ncols
+
+        integer(ilp) :: nrows_, ncols_
+        !---------------------------------------------------------
+        if(present(nrows)) then
+            nrows_ = nrows
+        else 
+            nrows_ = maxval(row)
+        end if
+        if(present(ncols)) then
+            ncols_ = ncols
+        else 
+            ncols_ = maxval(col)
+        end if
+        !---------------------------------------------------------
+        block
+            type(COO_sp_type) :: COO
+            if(present(data)) then
+                call from_ijv(COO,row,col,data=data,nrows=nrows_,ncols=ncols_)
+            else 
+                call from_ijv(COO,row,col,nrows=nrows_,ncols=ncols_)
+            end if
+            call coo2csc(COO,CSC)
+        end block
+    end subroutine
+    subroutine csc_from_ijv_dp(CSC,row,col,data,nrows,ncols)
+        type(CSC_dp_type), intent(inout) :: CSC
+        integer(ilp), intent(in) :: row(:)
+        integer(ilp), intent(in) :: col(:)
+        real(dp), intent(in), optional :: data(:)
+        integer(ilp), intent(in), optional :: nrows
+        integer(ilp), intent(in), optional :: ncols
+
+        integer(ilp) :: nrows_, ncols_
+        !---------------------------------------------------------
+        if(present(nrows)) then
+            nrows_ = nrows
+        else 
+            nrows_ = maxval(row)
+        end if
+        if(present(ncols)) then
+            ncols_ = ncols
+        else 
+            ncols_ = maxval(col)
+        end if
+        !---------------------------------------------------------
+        block
+            type(COO_dp_type) :: COO
+            if(present(data)) then
+                call from_ijv(COO,row,col,data=data,nrows=nrows_,ncols=ncols_)
+            else 
+                call from_ijv(COO,row,col,nrows=nrows_,ncols=ncols_)
+            end if
+            call coo2csc(COO,CSC)
+        end block
+    end subroutine
+    subroutine csc_from_ijv_csp(CSC,row,col,data,nrows,ncols)
+        type(CSC_csp_type), intent(inout) :: CSC
+        integer(ilp), intent(in) :: row(:)
+        integer(ilp), intent(in) :: col(:)
+        complex(sp), intent(in), optional :: data(:)
+        integer(ilp), intent(in), optional :: nrows
+        integer(ilp), intent(in), optional :: ncols
+
+        integer(ilp) :: nrows_, ncols_
+        !---------------------------------------------------------
+        if(present(nrows)) then
+            nrows_ = nrows
+        else 
+            nrows_ = maxval(row)
+        end if
+        if(present(ncols)) then
+            ncols_ = ncols
+        else 
+            ncols_ = maxval(col)
+        end if
+        !---------------------------------------------------------
+        block
+            type(COO_csp_type) :: COO
+            if(present(data)) then
+                call from_ijv(COO,row,col,data=data,nrows=nrows_,ncols=ncols_)
+            else 
+                call from_ijv(COO,row,col,nrows=nrows_,ncols=ncols_)
+            end if
+            call coo2csc(COO,CSC)
+        end block
+    end subroutine
+    subroutine csc_from_ijv_cdp(CSC,row,col,data,nrows,ncols)
+        type(CSC_cdp_type), intent(inout) :: CSC
+        integer(ilp), intent(in) :: row(:)
+        integer(ilp), intent(in) :: col(:)
+        complex(dp), intent(in), optional :: data(:)
+        integer(ilp), intent(in), optional :: nrows
+        integer(ilp), intent(in), optional :: ncols
+
+        integer(ilp) :: nrows_, ncols_
+        !---------------------------------------------------------
+        if(present(nrows)) then
+            nrows_ = nrows
+        else 
+            nrows_ = maxval(row)
+        end if
+        if(present(ncols)) then
+            ncols_ = ncols
+        else 
+            ncols_ = maxval(col)
+        end if
+        !---------------------------------------------------------
+        block
+            type(COO_cdp_type) :: COO
+            if(present(data)) then
+                call from_ijv(COO,row,col,data=data,nrows=nrows_,ncols=ncols_)
+            else 
+                call from_ijv(COO,row,col,nrows=nrows_,ncols=ncols_)
+            end if
+            call coo2csc(COO,CSC)
         end block
     end subroutine
 

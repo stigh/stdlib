@@ -68,18 +68,23 @@ module stdlib_linalg_lapack_aux
      public :: stdlib_select_z
      public :: stdlib_selctg_z     
      public :: handle_potrf_info
+     public :: handle_potrs_info
+     public :: handle_posv_info
      public :: handle_getri_info
      public :: handle_gesdd_info
      public :: handle_gesv_info
      public :: handle_gees_info
      public :: handle_geqrf_info
+     public :: handle_geqp3_info
      public :: handle_orgqr_info
      public :: handle_gelsd_info
      public :: handle_geev_info
      public :: handle_ggev_info
      public :: handle_heev_info
-     
-     ! SELCTG is a LOGICAL FUNCTION of three DOUBLE PRECISION arguments 
+    public :: handle_gglse_info
+    public :: handle_ggglm_info
+    
+    ! SELCTG is a LOGICAL FUNCTION of three DOUBLE PRECISION arguments 
      ! used to select eigenvalues to sort to the top left of the Schur form. 
      ! An eigenvalue (ALPHAR(j)+ALPHAI(j))/BETA(j) is selected if SELCTG is true, i.e., 
      abstract interface 
@@ -523,7 +528,7 @@ module stdlib_linalg_lapack_aux
      
 
      pure integer(ilp) function stdlib_ilaslc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -555,7 +560,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_ilaslc
      
      pure integer(ilp) function stdlib_ilaslr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -590,7 +595,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_ilaslr     
      
      pure integer(ilp) function stdlib_iladlc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -622,7 +627,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_iladlc
      
      pure integer(ilp) function stdlib_iladlr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -657,7 +662,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_iladlr     
      
      pure integer(ilp) function stdlib_ilaclc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -689,7 +694,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_ilaclc
      
      pure integer(ilp) function stdlib_ilaclr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -724,7 +729,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_ilaclr     
      
      pure integer(ilp) function stdlib_ilazlc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -756,7 +761,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_ilazlc
      
      pure integer(ilp) function stdlib_ilazlr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -1985,7 +1990,7 @@ module stdlib_linalg_lapack_aux
      
 
      pure integer(ilp64) function stdlib_I64_ilaslc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2017,7 +2022,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_ilaslc
      
      pure integer(ilp64) function stdlib_I64_ilaslr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2052,7 +2057,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_ilaslr     
      
      pure integer(ilp64) function stdlib_I64_iladlc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2084,7 +2089,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_iladlc
      
      pure integer(ilp64) function stdlib_I64_iladlr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2119,7 +2124,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_iladlr     
      
      pure integer(ilp64) function stdlib_I64_ilaclc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2151,7 +2156,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_ilaclc
      
      pure integer(ilp64) function stdlib_I64_ilaclr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2186,7 +2191,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_ilaclr     
      
      pure integer(ilp64) function stdlib_I64_ilazlc( m, n, a, lda )
-     !! ILADLC: scans A for its last non-zero column.
+   !! Scan A for its last non-zero column.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -2218,7 +2223,7 @@ module stdlib_linalg_lapack_aux
      end function stdlib_I64_ilazlc
      
      pure integer(ilp64) function stdlib_I64_ilazlr( m, n, a, lda )
-     !! ILADLR: scans A for its last non-zero row.
+     !! Scan A for its last non-zero row.
         ! -- lapack auxiliary routine --
         ! -- lapack is a software package provided by univ. of tennessee,    --
         ! -- univ. of california berkeley, univ. of colorado denver and nag ltd..--
@@ -3085,6 +3090,65 @@ module stdlib_linalg_lapack_aux
 
    end subroutine handle_potrf_info
 
+   ! Cholesky solve (triangular solve with pre-computed factors)
+   elemental subroutine handle_potrs_info(this,info,triangle,n,nrhs,lda,ldb,err)
+      character(len=*), intent(in) :: this
+      character, intent(in) :: triangle
+      integer(ilp), intent(in) :: info,n,nrhs,lda,ldb
+      type(linalg_state_type), intent(out) :: err
+
+      ! Process output
+      select case (info)
+      case (0)
+         err%state = LINALG_SUCCESS
+      case (-1)
+         err = linalg_state_type(this,LINALG_INTERNAL_ERROR,'invalid triangle selection: ', &
+                  triangle,'. should be U/L')
+      case (-2)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid matrix size n=',n)
+      case (-3)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid rhs size nrhs=',nrhs)
+      case (-5)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid lda=',lda,': should be >=',n)
+      case (-7)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid ldb=',ldb,': should be >=',n)
+      case default
+         err = linalg_state_type(this,LINALG_INTERNAL_ERROR,'catastrophic error')
+      end select
+
+   end subroutine handle_potrs_info
+
+   ! Cholesky factorization and solve (combined)
+   elemental subroutine handle_posv_info(this,info,triangle,n,nrhs,lda,ldb,err)
+      character(len=*), intent(in) :: this
+      character, intent(in) :: triangle
+      integer(ilp), intent(in) :: info,n,nrhs,lda,ldb
+      type(linalg_state_type), intent(out) :: err
+
+      ! Process output
+      select case (info)
+      case (0)
+         err%state = LINALG_SUCCESS
+      case (-1)
+         err = linalg_state_type(this,LINALG_INTERNAL_ERROR,'invalid triangle selection: ', &
+                  triangle,'. should be U/L')
+      case (-2)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid matrix size n=',n)
+      case (-3)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid rhs size nrhs=',nrhs)
+      case (-5)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid lda=',lda,': should be >=',n)
+      case (-7)
+         err = linalg_state_type(this,LINALG_VALUE_ERROR,'invalid ldb=',ldb,': should be >=',n)
+      case (1:)
+         err = linalg_state_type(this,LINALG_ERROR,'matrix is not positive definite: ', &
+               'leading minor of order',info,' is not positive definite')
+      case default
+         err = linalg_state_type(this,LINALG_INTERNAL_ERROR,'catastrophic error')
+      end select
+
+   end subroutine handle_posv_info
+
    elemental subroutine handle_getri_info(this,info,lda,n,err)
       character(len=*), intent(in) :: this
       integer(ilp), intent(in) :: info,lda,n
@@ -3225,6 +3289,27 @@ module stdlib_linalg_lapack_aux
          end select
 
      end subroutine handle_geqrf_info
+
+    elemental subroutine handle_geqp3_info(this, info, m, n, lwork, err)
+        character(len=*), intent(in) :: this
+        integer(ilp), intent(in) :: info, m, n, lwork
+        type(linalg_state_type), intent(out) :: err
+        ! Process output
+        select case (info)
+            case(0)
+                ! Success
+            case(-1)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'invalid matrix size m=', m)
+            case(-2)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'invalid matrix size n=', n)
+            case(-4)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'invalid matrix shape a=', [m, n])
+            case(-7)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'invalid input for lwork=', lwork)
+            case default
+                err = linalg_state_type(this, LINALG_INTERNAL_ERROR, 'catastrophic error')
+        end select
+    end subroutine handle_geqp3_info
 
      elemental subroutine handle_orgqr_info(this,info,m,n,k,lwork,err)
          character(len=*), intent(in) :: this
@@ -3370,5 +3455,61 @@ module stdlib_linalg_lapack_aux
         end select
 
      end subroutine handle_heev_info
+
+    elemental subroutine handle_gglse_info(this, info, m, n, p, err)
+        character(len=*), intent(in) :: this
+        integer(ilp), intent(in) :: info, m, n, p
+        type(linalg_state_type), intent(out) :: err
+        ! Process output.
+        select case (info)
+            case(2)
+                err = linalg_state_type(this, LINALG_ERROR, "rank([A, B]) < n, the least-squares solution cannot be computed.")
+            case(1)
+                err = linalg_state_type(this, LINALG_ERROR, "rank(C) < p, the least-squares solution cannot be computed.")
+            case(0)
+                ! Success.
+                err%state = LINALG_SUCCESS
+            case(-1)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid number of rows for A, m=', m)
+            case(-2)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid number of columns for A and C, n=', n)
+            case(-3)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid number of rows for C, p=', p)
+            case default
+                err = linalg_state_type(this, LINALG_INTERNAL_ERROR, 'catastrophic error.')
+        end select
+    end subroutine handle_gglse_info
+
+   elemental subroutine handle_ggglm_info(this, info, m, n, p, lda, ldb, err)
+        character(len=*), intent(in) :: this
+        integer(ilp), intent(in) :: info, m, n, p, lda, ldb
+        type(linalg_state_type), intent(out) :: err
+        ! Process output.
+        select case (info)
+            case (0)
+                ! Success.
+                err%state = LINALG_SUCCESS
+            case (-1)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid number of rows for A and B, m=', m)
+            case (-2)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid number of columns for A, n=', n)
+            case (-3)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid number of columns for B, p=', p)
+            case (-5)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid leading dimension for A, lda=', lda, &
+                      ' is < m=', m)
+            case (-7)
+                err = linalg_state_type(this, LINALG_VALUE_ERROR, 'Invalid leading dimension for B, ldb=', ldb, &
+                      ' is < m=', m)
+            case (-12)
+                err = linalg_state_type(this, LINALG_INTERNAL_ERROR, 'Insufficient workspace size.')
+            case (1:)
+                ! From LAPACK: the upper triangular factor R of A does not have full rank
+                err = linalg_state_type(this, LINALG_ERROR, &
+                      'Design matrix A does not have full column rank (rank-deficient)')
+            case default
+                err = linalg_state_type(this, LINALG_INTERNAL_ERROR, 'catastrophic error.')
+        end select
+   end subroutine handle_ggglm_info
 
 end module stdlib_linalg_lapack_aux

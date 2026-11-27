@@ -1,6 +1,6 @@
 module stdlib_linalg
   !!Provides a support for various linear algebra procedures
-  !! ([Specification](../page/specs/stdlib_linalg.html))
+  !! (Specification: :doc:`/specs/stdlib_linalg`)
   use stdlib_kinds, only: xdp, int8, int16, int32, int64
   use stdlib_linalg_constants, only: sp, dp, qp, lk, ilp
   use stdlib_error, only: error_stop
@@ -18,6 +18,7 @@ module stdlib_linalg
   public :: eigh
   public :: eigvals
   public :: eigvalsh
+  public :: expm, matrix_exp
   public :: eye
   public :: inv
   public :: invert
@@ -27,12 +28,22 @@ module stdlib_linalg
   public :: operator(.pinv.)
   public :: lstsq
   public :: lstsq_space
+  public :: constrained_lstsq
+  public :: constrained_lstsq_space
+  public :: weighted_lstsq
+  public :: solve_weighted_lstsq
+  public :: generalized_lstsq
   public :: norm
   public :: mnorm
   public :: get_norm
   public :: solve
-  public :: solve_lu  
+  public :: solve_lu
+  public :: solve_chol
+  public :: solve_lower_chol
+  public :: solve_upper_chol
   public :: solve_lstsq
+  public :: solve_constrained_lstsq
+  public :: solve_generalized_lstsq
   public :: trace
   public :: svd
   public :: svdvals
@@ -59,18 +70,19 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the Cholesky factorization \( A = L \cdot L^T \), or \( A = U^T \cdot U \). 
-    !! ([Specification](../page/specs/stdlib_linalg.html#chol-compute-the-cholesky-factorization-of-a-rank-2-square-array-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Pure function interface for computing the Cholesky triangular factors. 
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the lower- or upper- triangular matrix from the 
     !! Cholesky factorization of a `real` symmetric or `complex` Hermitian matrix.
     !! Supported data types include `real` and `complex`.    
     !! 
-    !!@note The solution is based on LAPACK's `*POTRF` methods.
+    !!## Notes
+    !! The solution is based on LAPACK's `*POTRF` methods.
     !!     
      pure module function stdlib_linalg_s_cholesky_fun(a,lower,other_zeroed) result(c)
          !> Input matrix a[m,n]
@@ -118,12 +130,12 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the Cholesky factorization \( A = L \cdot L^T \), or \( A = U^T \cdot U \). 
-    !! ([Specification](../page/specs/stdlib_linalg.html#cholesky-compute-the-cholesky-factorization-of-a-rank-2-square-array-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Pure subroutine interface for computing the Cholesky triangular factors. 
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the lower- or upper- triangular matrix from the 
     !! Cholesky factorization of a `real` symmetric or `complex` Hermitian matrix.
@@ -133,7 +145,8 @@ module stdlib_linalg
     !! lower factorization; the `other_zeroed` optional `logical` flag allows to choose whether the unused
     !! part of the triangular matrix should be filled with zeroes.
     !! 
-    !!@note The solution is based on LAPACK's `*POTRF` methods.
+    !!## Notes
+    !! The solution is based on LAPACK's `*POTRF` methods.
     !!         
      pure module subroutine stdlib_linalg_s_cholesky_inplace(a,lower,other_zeroed,err) 
          !> Input matrix a[m,n]
@@ -233,79 +246,78 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Creates a diagonal array or extract the diagonal elements of an array
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! diag-create-a-diagonal-array-or-extract-the-diagonal-elements-of-an-array))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       !
       ! Vector to matrix
       !
-      module pure function diag_rsp(v) result(res)
+      pure module function diag_rsp(v) result(res)
         real(sp), intent(in) :: v(:)
         real(sp) :: res(size(v),size(v))
       end function diag_rsp
-      module pure function diag_rdp(v) result(res)
+      pure module function diag_rdp(v) result(res)
         real(dp), intent(in) :: v(:)
         real(dp) :: res(size(v),size(v))
       end function diag_rdp
-      module pure function diag_csp(v) result(res)
+      pure module function diag_csp(v) result(res)
         complex(sp), intent(in) :: v(:)
         complex(sp) :: res(size(v),size(v))
       end function diag_csp
-      module pure function diag_cdp(v) result(res)
+      pure module function diag_cdp(v) result(res)
         complex(dp), intent(in) :: v(:)
         complex(dp) :: res(size(v),size(v))
       end function diag_cdp
-      module pure function diag_iint8(v) result(res)
+      pure module function diag_iint8(v) result(res)
         integer(int8), intent(in) :: v(:)
         integer(int8) :: res(size(v),size(v))
       end function diag_iint8
-      module pure function diag_iint16(v) result(res)
+      pure module function diag_iint16(v) result(res)
         integer(int16), intent(in) :: v(:)
         integer(int16) :: res(size(v),size(v))
       end function diag_iint16
-      module pure function diag_iint32(v) result(res)
+      pure module function diag_iint32(v) result(res)
         integer(int32), intent(in) :: v(:)
         integer(int32) :: res(size(v),size(v))
       end function diag_iint32
-      module pure function diag_iint64(v) result(res)
+      pure module function diag_iint64(v) result(res)
         integer(int64), intent(in) :: v(:)
         integer(int64) :: res(size(v),size(v))
       end function diag_iint64
-      module pure function diag_rsp_k(v,k) result(res)
+      pure module function diag_rsp_k(v,k) result(res)
         real(sp), intent(in) :: v(:)
         integer, intent(in) :: k
         real(sp) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_rsp_k
-      module pure function diag_rdp_k(v,k) result(res)
+      pure module function diag_rdp_k(v,k) result(res)
         real(dp), intent(in) :: v(:)
         integer, intent(in) :: k
         real(dp) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_rdp_k
-      module pure function diag_csp_k(v,k) result(res)
+      pure module function diag_csp_k(v,k) result(res)
         complex(sp), intent(in) :: v(:)
         integer, intent(in) :: k
         complex(sp) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_csp_k
-      module pure function diag_cdp_k(v,k) result(res)
+      pure module function diag_cdp_k(v,k) result(res)
         complex(dp), intent(in) :: v(:)
         integer, intent(in) :: k
         complex(dp) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_cdp_k
-      module pure function diag_iint8_k(v,k) result(res)
+      pure module function diag_iint8_k(v,k) result(res)
         integer(int8), intent(in) :: v(:)
         integer, intent(in) :: k
         integer(int8) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_iint8_k
-      module pure function diag_iint16_k(v,k) result(res)
+      pure module function diag_iint16_k(v,k) result(res)
         integer(int16), intent(in) :: v(:)
         integer, intent(in) :: k
         integer(int16) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_iint16_k
-      module pure function diag_iint32_k(v,k) result(res)
+      pure module function diag_iint32_k(v,k) result(res)
         integer(int32), intent(in) :: v(:)
         integer, intent(in) :: k
         integer(int32) :: res(size(v)+abs(k),size(v)+abs(k))
       end function diag_iint32_k
-      module pure function diag_iint64_k(v,k) result(res)
+      pure module function diag_iint64_k(v,k) result(res)
         integer(int64), intent(in) :: v(:)
         integer, intent(in) :: k
         integer(int64) :: res(size(v)+abs(k),size(v)+abs(k))
@@ -314,74 +326,74 @@ module stdlib_linalg
       !
       ! Matrix to vector
       !
-      module pure function diag_rsp_mat(A) result(res)
+      pure module function diag_rsp_mat(A) result(res)
         real(sp), intent(in) :: A(:,:)
         real(sp) :: res(minval(shape(A)))
       end function diag_rsp_mat
-      module pure function diag_rdp_mat(A) result(res)
+      pure module function diag_rdp_mat(A) result(res)
         real(dp), intent(in) :: A(:,:)
         real(dp) :: res(minval(shape(A)))
       end function diag_rdp_mat
-      module pure function diag_csp_mat(A) result(res)
+      pure module function diag_csp_mat(A) result(res)
         complex(sp), intent(in) :: A(:,:)
         complex(sp) :: res(minval(shape(A)))
       end function diag_csp_mat
-      module pure function diag_cdp_mat(A) result(res)
+      pure module function diag_cdp_mat(A) result(res)
         complex(dp), intent(in) :: A(:,:)
         complex(dp) :: res(minval(shape(A)))
       end function diag_cdp_mat
-      module pure function diag_iint8_mat(A) result(res)
+      pure module function diag_iint8_mat(A) result(res)
         integer(int8), intent(in) :: A(:,:)
         integer(int8) :: res(minval(shape(A)))
       end function diag_iint8_mat
-      module pure function diag_iint16_mat(A) result(res)
+      pure module function diag_iint16_mat(A) result(res)
         integer(int16), intent(in) :: A(:,:)
         integer(int16) :: res(minval(shape(A)))
       end function diag_iint16_mat
-      module pure function diag_iint32_mat(A) result(res)
+      pure module function diag_iint32_mat(A) result(res)
         integer(int32), intent(in) :: A(:,:)
         integer(int32) :: res(minval(shape(A)))
       end function diag_iint32_mat
-      module pure function diag_iint64_mat(A) result(res)
+      pure module function diag_iint64_mat(A) result(res)
         integer(int64), intent(in) :: A(:,:)
         integer(int64) :: res(minval(shape(A)))
       end function diag_iint64_mat
-      module pure function diag_rsp_mat_k(A,k) result(res)
+      pure module function diag_rsp_mat_k(A,k) result(res)
         real(sp), intent(in) :: A(:,:)
         integer, intent(in) :: k
         real(sp) :: res(minval(shape(A))-abs(k))
       end function diag_rsp_mat_k
-      module pure function diag_rdp_mat_k(A,k) result(res)
+      pure module function diag_rdp_mat_k(A,k) result(res)
         real(dp), intent(in) :: A(:,:)
         integer, intent(in) :: k
         real(dp) :: res(minval(shape(A))-abs(k))
       end function diag_rdp_mat_k
-      module pure function diag_csp_mat_k(A,k) result(res)
+      pure module function diag_csp_mat_k(A,k) result(res)
         complex(sp), intent(in) :: A(:,:)
         integer, intent(in) :: k
         complex(sp) :: res(minval(shape(A))-abs(k))
       end function diag_csp_mat_k
-      module pure function diag_cdp_mat_k(A,k) result(res)
+      pure module function diag_cdp_mat_k(A,k) result(res)
         complex(dp), intent(in) :: A(:,:)
         integer, intent(in) :: k
         complex(dp) :: res(minval(shape(A))-abs(k))
       end function diag_cdp_mat_k
-      module pure function diag_iint8_mat_k(A,k) result(res)
+      pure module function diag_iint8_mat_k(A,k) result(res)
         integer(int8), intent(in) :: A(:,:)
         integer, intent(in) :: k
         integer(int8) :: res(minval(shape(A))-abs(k))
       end function diag_iint8_mat_k
-      module pure function diag_iint16_mat_k(A,k) result(res)
+      pure module function diag_iint16_mat_k(A,k) result(res)
         integer(int16), intent(in) :: A(:,:)
         integer, intent(in) :: k
         integer(int16) :: res(minval(shape(A))-abs(k))
       end function diag_iint16_mat_k
-      module pure function diag_iint32_mat_k(A,k) result(res)
+      pure module function diag_iint32_mat_k(A,k) result(res)
         integer(int32), intent(in) :: A(:,:)
         integer, intent(in) :: k
         integer(int32) :: res(minval(shape(A))-abs(k))
       end function diag_iint32_mat_k
-      module pure function diag_iint64_mat_k(A,k) result(res)
+      pure module function diag_iint64_mat_k(A,k) result(res)
         integer(int64), intent(in) :: A(:,:)
         integer, intent(in) :: k
         integer(int64) :: res(minval(shape(A))-abs(k))
@@ -394,8 +406,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Computes the trace of a matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! trace-trace-of-a-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure trace_rsp
       module procedure trace_rdp
       module procedure trace_csp
@@ -411,7 +422,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Constructs the identity matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#eye-construct-the-identity-matrix))    
+    !! (Specification: :doc:`/specs/stdlib_linalg`)    
       module procedure eye_rsp
       module procedure eye_rdp
       module procedure eye_csp
@@ -427,8 +438,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Computes the outer product of two vectors, returning a rank-2 array
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! outer_product-computes-the-outer-product-of-two-vectors))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       pure module function outer_product_rsp(u, v) result(res)
         real(sp), intent(in) :: u(:), v(:)
         real(sp) :: res(size(u),size(v))
@@ -467,8 +477,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Computes the Kronecker product of two arrays of size M1xN1, and of M2xN2, returning an (M1*M2)x(N1*N2) array
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! kronecker_product-computes-the-kronecker-product-of-two-matrices))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       pure module function kronecker_product_rsp(A, B) result(C)
         real(sp), intent(in) :: A(:,:), B(:,:)
         real(sp) :: C(size(A,dim=1)*size(B,dim=1),size(A,dim=2)*size(B,dim=2))
@@ -509,7 +518,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Computes the cross product of two vectors, returning a rank-1 and size-3 array
-    !! ([Specification](../page/specs/stdlib_linalg.html#cross_product-computes-the-cross-product-of-two-3-d-vectors))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       pure module function cross_product_rsp(a, b) result(res)
         real(sp), intent(in) :: a(3), b(3)
         real(sp) :: res(3)
@@ -550,8 +559,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is square
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_square-checks-if-a-matrix-is-square))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_square_rsp
       module procedure is_square_rdp
       module procedure is_square_csp
@@ -568,8 +576,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is diagonal
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_diagonal-checks-if-a-matrix-is-diagonal))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_diagonal_rsp
       module procedure is_diagonal_rdp
       module procedure is_diagonal_csp
@@ -586,8 +593,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is symmetric
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_symmetric-checks-if-a-matrix-is-symmetric))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_symmetric_rsp
       module procedure is_symmetric_rdp
       module procedure is_symmetric_csp
@@ -604,8 +610,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is skew-symmetric
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_skew_symmetric-checks-if-a-matrix-is-skew-symmetric))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_skew_symmetric_rsp
       module procedure is_skew_symmetric_rdp
       module procedure is_skew_symmetric_csp
@@ -622,8 +627,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is Hermitian
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_hermitian-checks-if-a-matrix-is-hermitian))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_hermitian_rsp
       module procedure is_hermitian_rdp
       module procedure is_hermitian_csp
@@ -647,7 +651,7 @@ module stdlib_linalg
     !! AH = hermitian(A)
     !! ```
     !!
-    !! [Specification](../page/specs/stdlib_linalg.html#hermitian-compute-the-hermitian-version-of-a-rank-2-matrix)
+    !! Specification: :doc:`/specs/stdlib_linalg`
     !!
 
     pure module function hermitian_rsp(a) result(ah)
@@ -691,8 +695,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is triangular
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_triangular-checks-if-a-matrix-is-triangular))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_triangular_rsp
       module procedure is_triangular_rdp
       module procedure is_triangular_csp
@@ -709,8 +712,7 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Checks if a matrix (rank-2 array) is Hessenberg
-    !! ([Specification](../page/specs/stdlib_linalg.html#
-    !! is_hessenberg-checks-if-a-matrix-is-hessenberg))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
       module procedure is_Hessenberg_rsp
       module procedure is_Hessenberg_rdp
       module procedure is_Hessenberg_csp
@@ -726,12 +728,12 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Solves the linear system \( A \cdot x = b \) for the unknown vector \( x \) from a square matrix \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#solve-solves-a-linear-matrix-equation-or-a-linear-system-of-equations))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !!
-     !!### Summary 
+     !!## Summary 
      !! Interface for solving a linear system arising from a general matrix.
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides methods for computing the solution of a linear matrix system.
      !! Supported data types include `real` and `complex`. No assumption is made on the matrix 
@@ -739,7 +741,8 @@ module stdlib_linalg
      !! The function can solve simultaneously either one (from a 1-d right-hand-side vector `b(:)`) 
      !! or several (from a 2-d right-hand-side vector `b(:,:)`) systems.
      !! 
-     !!@note The solution is based on LAPACK's generic LU decomposition based solvers `*GESV`.
+    !!## Notes
+    !! The solution is based on LAPACK's generic LU decomposition based solvers `*GESV`.
      !!    
      module function stdlib_linalg_s_solve_one(a,b,overwrite_a,err) result(x)
          !> Input matrix a[n,n]
@@ -908,12 +911,12 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Solves the linear system \( A \cdot x = b \) for the unknown vector \( x \) from a square matrix \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#solve-lu-solves-a-linear-matrix-equation-or-a-linear-system-of-equations-subroutine-interface))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !!
-     !!### Summary 
+     !!## Summary 
      !! Subroutine interface for solving a linear system using LU decomposition.
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides methods for computing the solution of a linear matrix system using
      !! a subroutine. Supported data types include `real` and `complex`. No assumption is made on the matrix 
@@ -923,7 +926,8 @@ module stdlib_linalg
      !! The function can solve simultaneously either one (from a 1-d right-hand-side vector `b(:)`) 
      !! or several (from a 2-d right-hand-side vector `b(:,:)`) systems.
      !! 
-     !!@note The solution is based on LAPACK's generic LU decomposition based solvers `*GESV`.
+    !!## Notes
+    !! The solution is based on LAPACK's generic LU decomposition based solvers `*GESV`.
      !!        
      pure module subroutine stdlib_linalg_s_solve_lu_one(a,b,x,pivot,overwrite_a,err)     
          !> Input matrix a[n,n]
@@ -1038,23 +1042,368 @@ module stdlib_linalg
          type(linalg_state_type), optional, intent(out) :: err
      end subroutine stdlib_linalg_z_solve_lu_many
   end interface solve_lu     
+
+  ! One-shot Cholesky factorization and solve (uses POSV)
+  interface solve_chol
+     !! version: experimental 
+     !!
+     !! Solves the linear system \( A \cdot x = b \) for the unknown vector \( x \) from a 
+     !! symmetric positive definite matrix \( A \). Combines factorization and solve in one call.
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
+     !!
+     !!## Summary 
+     !! One-shot factorization and solve for SPD systems (wraps LAPACK POSV).
+     !!
+     !!## Description
+     !! 
+     !! This interface computes both the Cholesky factorization and solves the linear system
+     !! in a single call. Use this for one-time solves. For repeated solves with the same 
+     !! matrix but different RHS, use `cholesky` + `solve_lower_chol`/`solve_upper_chol` for 
+     !! better performance.
+     !! Supported data types include `real` and `complex`.
+     !! By default, A is not overwritten. Set `overwrite_a=.true.` to allow in-place 
+     !! factorization for better performance.
+     !! 
+     !!## Notes
+     !! The solution is based on LAPACK's `*POSV` routines.
+     !!        
+     pure module subroutine stdlib_linalg_s_solve_chol_one(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         real(sp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(sp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(sp), intent(inout), contiguous, target :: x(:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_s_solve_chol_one
+     pure module subroutine stdlib_linalg_d_solve_chol_one(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         real(dp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(dp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(dp), intent(inout), contiguous, target :: x(:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_d_solve_chol_one
+     pure module subroutine stdlib_linalg_c_solve_chol_one(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         complex(sp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(sp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(sp), intent(inout), contiguous, target :: x(:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_c_solve_chol_one
+     pure module subroutine stdlib_linalg_z_solve_chol_one(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         complex(dp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(dp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(dp), intent(inout), contiguous, target :: x(:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_z_solve_chol_one
+     pure module subroutine stdlib_linalg_s_solve_chol_many(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         real(sp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(sp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(sp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_s_solve_chol_many
+     pure module subroutine stdlib_linalg_d_solve_chol_many(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         real(dp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(dp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(dp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_d_solve_chol_many
+     pure module subroutine stdlib_linalg_c_solve_chol_many(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         complex(sp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(sp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(sp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_c_solve_chol_many
+     pure module subroutine stdlib_linalg_z_solve_chol_many(a,b,x,lower,overwrite_a,err)     
+         !> Input SPD matrix a[n,n]
+         complex(dp), intent(inout), target :: a(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(dp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(dp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] Use lower triangular factorization? Default = .true.
+         logical(lk), optional, intent(in) :: lower
+         !> [optional] Can A data be overwritten and destroyed? Default = .false.
+         logical(lk), optional, intent(in) :: overwrite_a
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_z_solve_chol_many
+  end interface solve_chol
+
+  ! Solve linear system using pre-computed LOWER Cholesky factor (subroutine interface)
+  interface solve_lower_chol
+     !! version: experimental 
+     !!
+     !! Solves the linear system \( A \cdot x = b \) for the unknown vector \( x \) from a 
+     !! symmetric positive definite matrix \( A \) using pre-computed LOWER Cholesky factor \( L \).
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
+     !!
+     !!## Summary 
+     !! Subroutine interface for solving a linear system using pre-computed lower Cholesky factor.
+     !!
+     !!## Description
+     !! 
+     !! This interface solves a linear system using a pre-computed lower triangular Cholesky
+     !! factor \( L \) where \( A = L \cdot L^T \). The input matrix must come from a prior 
+     !! call to `cholesky` with `lower=.true.`.
+     !! Supported data types include `real` and `complex`.
+     !! 
+     !!## Notes
+     !! The solution is based on LAPACK's `*POTRS` routines.
+     !!        
+     pure module subroutine stdlib_linalg_s_solve_lower_chol_one(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         real(sp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(sp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(sp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_s_solve_lower_chol_one
+     pure module subroutine stdlib_linalg_d_solve_lower_chol_one(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         real(dp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(dp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(dp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_d_solve_lower_chol_one
+     pure module subroutine stdlib_linalg_c_solve_lower_chol_one(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         complex(sp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(sp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(sp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_c_solve_lower_chol_one
+     pure module subroutine stdlib_linalg_z_solve_lower_chol_one(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         complex(dp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(dp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(dp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_z_solve_lower_chol_one
+     pure module subroutine stdlib_linalg_s_solve_lower_chol_many(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         real(sp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(sp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(sp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_s_solve_lower_chol_many
+     pure module subroutine stdlib_linalg_d_solve_lower_chol_many(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         real(dp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(dp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(dp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_d_solve_lower_chol_many
+     pure module subroutine stdlib_linalg_c_solve_lower_chol_many(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         complex(sp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(sp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(sp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_c_solve_lower_chol_many
+     pure module subroutine stdlib_linalg_z_solve_lower_chol_many(l,b,x,err)     
+         !> Input matrix l[n,n] containing lower Cholesky factor L from cholesky(...,lower=.true.)
+         complex(dp), intent(in) :: l(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(dp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(dp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_z_solve_lower_chol_many
+  end interface solve_lower_chol
+
+  ! Solve linear system using pre-computed UPPER Cholesky factor (subroutine interface)
+  interface solve_upper_chol
+     !! version: experimental 
+     !!
+     !! Solves the linear system \( A \cdot x = b \) for the unknown vector \( x \) from a 
+     !! symmetric positive definite matrix \( A \) using pre-computed UPPER Cholesky factor \( U \).
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
+     !!
+     !!## Summary 
+     !! Subroutine interface for solving a linear system using pre-computed upper Cholesky factor.
+     !!
+     !!## Description
+     !! 
+     !! This interface solves a linear system using a pre-computed upper triangular Cholesky
+     !! factor \( U \) where \( A = U^T \cdot U \). The input matrix must come from a prior 
+     !! call to `cholesky` with `lower=.false.`.
+     !! Supported data types include `real` and `complex`.
+     !! 
+    !!## Notes
+    !! The solution is based on LAPACK's `*POTRS` routines.
+     !!        
+     pure module subroutine stdlib_linalg_s_solve_upper_chol_one(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         real(sp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(sp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(sp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_s_solve_upper_chol_one
+     pure module subroutine stdlib_linalg_d_solve_upper_chol_one(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         real(dp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(dp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(dp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_d_solve_upper_chol_one
+     pure module subroutine stdlib_linalg_c_solve_upper_chol_one(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         complex(sp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(sp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(sp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_c_solve_upper_chol_one
+     pure module subroutine stdlib_linalg_z_solve_upper_chol_one(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         complex(dp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(dp), intent(in) :: b(:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(dp), intent(inout), contiguous, target :: x(:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_z_solve_upper_chol_one
+     pure module subroutine stdlib_linalg_s_solve_upper_chol_many(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         real(sp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(sp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(sp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_s_solve_upper_chol_many
+     pure module subroutine stdlib_linalg_d_solve_upper_chol_many(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         real(dp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         real(dp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         real(dp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_d_solve_upper_chol_many
+     pure module subroutine stdlib_linalg_c_solve_upper_chol_many(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         complex(sp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(sp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(sp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_c_solve_upper_chol_many
+     pure module subroutine stdlib_linalg_z_solve_upper_chol_many(u,b,x,err)     
+         !> Input matrix u[n,n] containing upper Cholesky factor U from cholesky(...,lower=.false.)
+         complex(dp), intent(in) :: u(:,:)
+         !> Right hand side vector or array, b[n] or b[n,nrhs]
+         complex(dp), intent(in) :: b(:,:)
+         !> Result array/matrix x[n] or x[n,nrhs]     
+         complex(dp), intent(inout), contiguous, target :: x(:,:)
+         !> [optional] state return flag. On error if not requested, the code will stop
+         type(linalg_state_type), optional, intent(out) :: err
+     end subroutine stdlib_linalg_z_solve_upper_chol_many
+  end interface solve_upper_chol
      
   ! Least squares solution to system Ax=b, i.e. such that the 2-norm abs(b-Ax) is minimized.
   interface lstsq
     !! version: experimental 
     !!
     !! Computes the squares solution to system \( A \cdot x = b \). 
-    !! ([Specification](../page/specs/stdlib_linalg.html#lstsq-computes-the-least-squares-solution-to-a-linear-matrix-equation))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Interface for computing least squares, i.e. the 2-norm \( || (b-A \cdot x ||_2 \) minimizing solution.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the least squares of a linear matrix system.
     !! Supported data types include `real` and `complex`.
     !! 
-    !!@note The solution is based on LAPACK's singular value decomposition `*GELSD` methods.
+    !!## Notes
+    !! The solution is based on LAPACK's singular value decomposition `*GELSD` methods.
     !! 
       module function stdlib_linalg_s_lstsq_one(a,b,cond,overwrite_a,rank,err) result(x)
          !> Input matrix a[n,n]
@@ -1191,18 +1540,19 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the squares solution to system \( A \cdot x = b \). 
-    !! ([Specification](../page/specs/stdlib_linalg.html#solve-lstsq-compute-the-least-squares-solution-to-a-linear-matrix-equation-subroutine-interface))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Subroutine interface for computing least squares, i.e. the 2-norm \( || (b-A \cdot x ||_2 \) minimizing solution.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the least squares of a linear matrix system using 
     !! a subroutine. Supported data types include `real` and `complex`. If pre-allocated work spaces 
     !! are provided, no internal memory allocations take place when using this interface.
     !! 
-    !!@note The solution is based on LAPACK's singular value decomposition `*GELSD` methods.
+    !!## Notes
+    !! The solution is based on LAPACK's singular value decomposition `*GELSD` methods.
     !! 
       module subroutine stdlib_linalg_s_solve_lstsq_one(a,b,x,real_storage,int_storage,&
                         cond,singvals,overwrite_a,rank,err) 
@@ -1403,9 +1753,9 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the integer, real [, complex] working space required by the least-squares solver
-    !! ([Specification](../page/specs/stdlib_linalg.html#lstsq-space-compute-internal-working-space-requirements-for-the-least-squares-solver))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides sizes of integer, real [, complex] working spaces required by the 
     !! least-squares solver. These sizes can be used to pre-allocated working arrays in case several 
@@ -1478,18 +1828,588 @@ module stdlib_linalg
       end subroutine stdlib_linalg_z_lstsq_space_many
   end interface lstsq_space
 
+  ! Equality-constrained least-squares, i.e. minimize the sum of squares
+  ! cost || Ax - b ||^2 subject to the equality constraint Cx = d.
+  interface constrained_lstsq
+    !!  version: experimental
+    !!
+    !!  Computes the solution of the equality constrained least-squares problem
+    !!
+    !!  minimize     || Ax - b ||²
+    !!  subject to      Cx = d
+    !!
+    !!  where A is of size `m x n` and C of size `p x n`.
+    !!  (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!  ### Description
+    !!
+    !!  This interface provides methods for computing the solution of an equality-constrained
+    !!  least-squares problem using a function. Supported data types include `real` and
+    !!  `complex`. 
+    !!
+    !!## Notes
+    !! The solution is based on LAPACK's `*GGLSE` methods.
+    module function stdlib_linalg_s_constrained_lstsq(A, b, C, d, overwrite_matrices, err) result(x)
+        !> Least-squares cost
+        real(sp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        real(sp), intent(inout), target :: C(:, :), d(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag.
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Solution of the constrained least-squares problem.
+        real(sp), allocatable, target :: x(:)
+    end function stdlib_linalg_s_constrained_lstsq
+    module function stdlib_linalg_d_constrained_lstsq(A, b, C, d, overwrite_matrices, err) result(x)
+        !> Least-squares cost
+        real(dp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        real(dp), intent(inout), target :: C(:, :), d(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag.
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Solution of the constrained least-squares problem.
+        real(dp), allocatable, target :: x(:)
+    end function stdlib_linalg_d_constrained_lstsq
+    module function stdlib_linalg_c_constrained_lstsq(A, b, C, d, overwrite_matrices, err) result(x)
+        !> Least-squares cost
+        complex(sp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        complex(sp), intent(inout), target :: C(:, :), d(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag.
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Solution of the constrained least-squares problem.
+        complex(sp), allocatable, target :: x(:)
+    end function stdlib_linalg_c_constrained_lstsq
+    module function stdlib_linalg_z_constrained_lstsq(A, b, C, d, overwrite_matrices, err) result(x)
+        !> Least-squares cost
+        complex(dp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        complex(dp), intent(inout), target :: C(:, :), d(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag.
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Solution of the constrained least-squares problem.
+        complex(dp), allocatable, target :: x(:)
+    end function stdlib_linalg_z_constrained_lstsq
+  end interface
+
+  ! Equality-constrained least-squares, i.e. minimize the sum of squares
+  ! cost || Ax - b ||^2 subject to the equality constraint Cx = d.
+  interface solve_constrained_lstsq
+    !!  version: experimental
+    !!
+    !!  Computes the solution of the equality constrained least-squares problem
+    !!
+    !!  minimize     || Ax - b ||²
+    !!  subject to      Cx = d
+    !!
+    !!  where A is of size `m x n` and C of size `p x n`.
+    !!  (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!  ### Description
+    !!
+    !!  This interface provides methods for computing the solution of an equality-constrained
+    !!  least-squares problem using a subroutine. Supported data types include `real` and
+    !!  `complex`. If a pre-allocated workspace is provided, no internal memory allocation takes
+    !!  place.
+    !!
+    !!## Notes
+    !! The solution is based on LAPACK's `*GGLSE` methods.
+    module subroutine stdlib_linalg_s_solve_constrained_lstsq(A, b, C, d, x, storage, overwrite_matrices, err)
+        !> Least-squares cost.
+        real(sp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        real(sp), intent(inout), target :: C(:, :), d(:)
+        !> Solution vector.
+        real(sp), intent(out) :: x(:)
+        !> [optional] Storage.
+        real(sp), optional, intent(out), target :: storage(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag. On error if not requested, the code stops.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_s_solve_constrained_lstsq
+    module subroutine stdlib_linalg_d_solve_constrained_lstsq(A, b, C, d, x, storage, overwrite_matrices, err)
+        !> Least-squares cost.
+        real(dp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        real(dp), intent(inout), target :: C(:, :), d(:)
+        !> Solution vector.
+        real(dp), intent(out) :: x(:)
+        !> [optional] Storage.
+        real(dp), optional, intent(out), target :: storage(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag. On error if not requested, the code stops.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_d_solve_constrained_lstsq
+    module subroutine stdlib_linalg_c_solve_constrained_lstsq(A, b, C, d, x, storage, overwrite_matrices, err)
+        !> Least-squares cost.
+        complex(sp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        complex(sp), intent(inout), target :: C(:, :), d(:)
+        !> Solution vector.
+        complex(sp), intent(out) :: x(:)
+        !> [optional] Storage.
+        complex(sp), optional, intent(out), target :: storage(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag. On error if not requested, the code stops.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_c_solve_constrained_lstsq
+    module subroutine stdlib_linalg_z_solve_constrained_lstsq(A, b, C, d, x, storage, overwrite_matrices, err)
+        !> Least-squares cost.
+        complex(dp), intent(inout), target :: A(:, :), b(:)
+        !> Equality constraints.
+        complex(dp), intent(inout), target :: C(:, :), d(:)
+        !> Solution vector.
+        complex(dp), intent(out) :: x(:)
+        !> [optional] Storage.
+        complex(dp), optional, intent(out), target :: storage(:)
+        !> [optional] Can A and C be overwritten?
+        logical(lk), optional, intent(in) :: overwrite_matrices
+        !> [optional] State return flag. On error if not requested, the code stops.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_z_solve_constrained_lstsq
+  end interface
+
+  interface constrained_lstsq_space
+    !!  version: experimental
+    !!
+    !!  Computes the size of the workspace required by the constrained least-squares solver.
+    !!  (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!  ### Description
+    !!
+    !!  This interface provides the size of the workspace array required by the constrained
+    !!  least-squares solver. It can be used to pre-allocate the working array in
+    !!  case several repeated solutions to a same system are sought. If pre-allocated,
+    !!  working arrays are provided, no internal allocation will take place.
+    !!
+    module subroutine stdlib_linalg_s_constrained_lstsq_space(A, C, lwork, err)
+        !> Least-squares cost.
+        real(sp), intent(in) :: A(:, :)
+        !> Equality constraints.
+        real(sp), intent(in) :: C(:, :)
+        integer(ilp), intent(out) :: lwork
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_s_constrained_lstsq_space
+    module subroutine stdlib_linalg_d_constrained_lstsq_space(A, C, lwork, err)
+        !> Least-squares cost.
+        real(dp), intent(in) :: A(:, :)
+        !> Equality constraints.
+        real(dp), intent(in) :: C(:, :)
+        integer(ilp), intent(out) :: lwork
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_d_constrained_lstsq_space
+    module subroutine stdlib_linalg_c_constrained_lstsq_space(A, C, lwork, err)
+        !> Least-squares cost.
+        complex(sp), intent(in) :: A(:, :)
+        !> Equality constraints.
+        complex(sp), intent(in) :: C(:, :)
+        integer(ilp), intent(out) :: lwork
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_c_constrained_lstsq_space
+    module subroutine stdlib_linalg_z_constrained_lstsq_space(A, C, lwork, err)
+        !> Least-squares cost.
+        complex(dp), intent(in) :: A(:, :)
+        !> Equality constraints.
+        complex(dp), intent(in) :: C(:, :)
+        integer(ilp), intent(out) :: lwork
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_z_constrained_lstsq_space
+  end interface
+
+  ! Weighted least-squares: minimize ||D(Ax - b)||^2 where D = diag(sqrt(w))
+  interface weighted_lstsq
+    !! version: experimental
+    !!
+    !! Computes the weighted least-squares solution to \( \min_x \|D(Ax - b)\|_2^2 \)
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!## Summary
+    !! Function interface for computing weighted least-squares via row scaling.
+    !!
+    !!## Description
+    !!
+    !! This interface provides methods for computing weighted least-squares by
+    !! transforming to ordinary least-squares through row scaling.
+    !! Supported data types include `real` and `complex`.
+    !!
+    !!## Notes
+    !! The solution is based on LAPACK's `*GELSD` after applying diagonal weights.
+    !! Avoid extreme weight ratios (e.g., max(w)/min(w) > 1e6) as this may cause loss
+    !! of precision in the SVD-based solver.
+    !!
+    module function stdlib_linalg_s_weighted_lstsq(w,a,b,cond,overwrite_a,rank,err) result(x)
+        !> Weight vector (must be positive, always real)
+        real(sp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        real(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(sp), intent(in) :: b(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(sp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        real(sp), allocatable :: x(:)
+    end function stdlib_linalg_s_weighted_lstsq
+    module function stdlib_linalg_d_weighted_lstsq(w,a,b,cond,overwrite_a,rank,err) result(x)
+        !> Weight vector (must be positive, always real)
+        real(dp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        real(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(dp), intent(in) :: b(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(dp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        real(dp), allocatable :: x(:)
+    end function stdlib_linalg_d_weighted_lstsq
+    module function stdlib_linalg_c_weighted_lstsq(w,a,b,cond,overwrite_a,rank,err) result(x)
+        !> Weight vector (must be positive, always real)
+        real(sp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        complex(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(sp), intent(in) :: b(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(sp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        complex(sp), allocatable :: x(:)
+    end function stdlib_linalg_c_weighted_lstsq
+    module function stdlib_linalg_z_weighted_lstsq(w,a,b,cond,overwrite_a,rank,err) result(x)
+        !> Weight vector (must be positive, always real)
+        real(dp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        complex(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(dp), intent(in) :: b(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(dp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        complex(dp), allocatable :: x(:)
+    end function stdlib_linalg_z_weighted_lstsq
+  end interface weighted_lstsq
+
+  ! Weighted least-squares subroutine: minimize ||D(Ax - b)||^2 where D = diag(sqrt(w))
+  interface solve_weighted_lstsq
+    !! version: experimental
+    !!
+    !! Computes the weighted least-squares solution to \( \min_x \|D(Ax - b)\|_2^2 \)
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!## Summary
+    !! Subroutine interface for computing weighted least-squares via row scaling.
+    !!
+    !!## Description
+    !!
+    !! This interface provides methods for computing weighted least-squares by
+    !! transforming to ordinary least-squares through row scaling, using a subroutine.
+    !! Supported data types include `real` and `complex`.
+    !!
+    !!## Notes
+    !! The solution is based on LAPACK's `*GELSD` after applying diagonal weights.
+    !! Avoid extreme weight ratios (e.g., max(w)/min(w) > 1e6) as this may cause loss
+    !! of precision in the SVD-based solver.
+    !!
+    module subroutine stdlib_linalg_s_solve_weighted_lstsq(w,a,b,x,cond,overwrite_a,rank,err)
+        !> Weight vector (must be positive, always real)
+        real(sp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        real(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(sp), intent(in) :: b(:)
+        !> Result array x(n)
+        real(sp), intent(inout), contiguous, target :: x(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(sp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_s_solve_weighted_lstsq
+    module subroutine stdlib_linalg_d_solve_weighted_lstsq(w,a,b,x,cond,overwrite_a,rank,err)
+        !> Weight vector (must be positive, always real)
+        real(dp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        real(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(dp), intent(in) :: b(:)
+        !> Result array x(n)
+        real(dp), intent(inout), contiguous, target :: x(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(dp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_d_solve_weighted_lstsq
+    module subroutine stdlib_linalg_c_solve_weighted_lstsq(w,a,b,x,cond,overwrite_a,rank,err)
+        !> Weight vector (must be positive, always real)
+        real(sp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        complex(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(sp), intent(in) :: b(:)
+        !> Result array x(n)
+        complex(sp), intent(inout), contiguous, target :: x(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(sp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_c_solve_weighted_lstsq
+    module subroutine stdlib_linalg_z_solve_weighted_lstsq(w,a,b,x,cond,overwrite_a,rank,err)
+        !> Weight vector (must be positive, always real)
+        real(dp), intent(in) :: w(:)
+        !> Input matrix a(m,n)
+        complex(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(dp), intent(in) :: b(:)
+        !> Result array x(n)
+        complex(dp), intent(inout), contiguous, target :: x(:)
+        !> [optional] cutoff for rank evaluation: singular values s(i)<=cond*maxval(s) are considered 0.
+        real(dp), optional, intent(in) :: cond
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Return rank of A
+        integer(ilp), optional, intent(out) :: rank
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_z_solve_weighted_lstsq
+  end interface solve_weighted_lstsq
+
+  interface generalized_lstsq
+    !! version: experimental
+    !!
+    !! Computes the generalized least-squares solution to \( \min_x (Ax-b)^T W^{-1} (Ax-b) \)
+    !! ([Specification](../page/specs/stdlib_linalg.html#generalized-lstsq))
+    !!
+    !!### Summary
+    !! Function interface for computing generalized least-squares via GGGLM.
+    !!
+    !!### Description
+    !!
+    !! This interface provides methods for computing generalized least-squares
+    !! with a symmetric (real) or Hermitian (complex) positive definite covariance matrix.
+    !! Supported data types include `real` and `complex`.
+    !!
+    !!@note The solution is based on LAPACK's `*GGGLM` routine.
+    !!
+    module function stdlib_linalg_s_generalized_lstsq(w,a,b,prefactored_w,overwrite_a,overwrite_w,err) result(x)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        real(sp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        real(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(sp), intent(in) :: b(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will trigger an error stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        real(sp), allocatable :: x(:)
+    end function stdlib_linalg_s_generalized_lstsq
+    module function stdlib_linalg_d_generalized_lstsq(w,a,b,prefactored_w,overwrite_a,overwrite_w,err) result(x)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        real(dp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        real(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(dp), intent(in) :: b(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will trigger an error stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        real(dp), allocatable :: x(:)
+    end function stdlib_linalg_d_generalized_lstsq
+    module function stdlib_linalg_c_generalized_lstsq(w,a,b,prefactored_w,overwrite_a,overwrite_w,err) result(x)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        complex(sp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        complex(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(sp), intent(in) :: b(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will trigger an error stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        complex(sp), allocatable :: x(:)
+    end function stdlib_linalg_c_generalized_lstsq
+    module function stdlib_linalg_z_generalized_lstsq(w,a,b,prefactored_w,overwrite_a,overwrite_w,err) result(x)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        complex(dp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        complex(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(dp), intent(in) :: b(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will trigger an error stop
+        type(linalg_state_type), optional, intent(out) :: err
+        !> Result array x(n)
+        complex(dp), allocatable :: x(:)
+    end function stdlib_linalg_z_generalized_lstsq
+  end interface generalized_lstsq
+
+  interface solve_generalized_lstsq
+    !! version: experimental
+    !!
+    !! Computes the generalized least-squares solution to \( \min_x (Ax-b)^T W^{-1} (Ax-b) \)
+    !! ([Specification](../page/specs/stdlib_linalg.html#solve-generalized-lstsq))
+    !!
+    !!### Summary
+    !! Subroutine interface for computing generalized least-squares via GGGLM.
+    !!
+    !!### Description
+    !!
+    !! This interface provides methods for computing generalized least-squares
+    !! with a symmetric (real) or Hermitian (complex) positive definite covariance matrix.
+    !! Supported data types include `real` and `complex`.
+    !!
+    !!@note The solution is based on LAPACK's `*GGGLM` routine.
+    !!
+    module subroutine stdlib_linalg_s_solve_generalized_lstsq(w,a,b,x,prefactored_w,overwrite_a,overwrite_w,err)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        real(sp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        real(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(sp), intent(in) :: b(:)
+        !> Solution vector x(n)
+        real(sp), intent(out) :: x(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_s_solve_generalized_lstsq
+    module subroutine stdlib_linalg_d_solve_generalized_lstsq(w,a,b,x,prefactored_w,overwrite_a,overwrite_w,err)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        real(dp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        real(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        real(dp), intent(in) :: b(:)
+        !> Solution vector x(n)
+        real(dp), intent(out) :: x(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_d_solve_generalized_lstsq
+    module subroutine stdlib_linalg_c_solve_generalized_lstsq(w,a,b,x,prefactored_w,overwrite_a,overwrite_w,err)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        complex(sp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        complex(sp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(sp), intent(in) :: b(:)
+        !> Solution vector x(n)
+        complex(sp), intent(out) :: x(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_c_solve_generalized_lstsq
+    module subroutine stdlib_linalg_z_solve_generalized_lstsq(w,a,b,x,prefactored_w,overwrite_a,overwrite_w,err)
+        !> Covariance matrix W(m,m) (symmetric/Hermitian positive definite) or its matrix square root
+        complex(dp), intent(inout), target :: w(:,:)
+        !> Input matrix a(m,n)
+        complex(dp), intent(inout), target :: a(:,:)
+        !> Right hand side vector b(m)
+        complex(dp), intent(in) :: b(:)
+        !> Solution vector x(n)
+        complex(dp), intent(out) :: x(:)
+        !> [optional] Is W already a matrix square root (e.g., Cholesky factor)? Default: .false.
+        logical(lk), optional, intent(in) :: prefactored_w
+        !> [optional] Can A data be overwritten and destroyed?
+        logical(lk), optional, intent(in) :: overwrite_a
+        !> [optional] Can W data be overwritten and destroyed? Default: .false.
+        logical(lk), optional, intent(in) :: overwrite_w
+        !> [optional] state return flag. On error if not requested, the code will stop
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_z_solve_generalized_lstsq
+  end interface solve_generalized_lstsq
+
   ! QR factorization of rank-2 array A
   interface qr
     !! version: experimental 
     !!
     !! Computes the QR factorization of matrix \( A = Q R \). 
-    !! ([Specification](../page/specs/stdlib_linalg.html#qr-compute-the-qr-factorization-of-a-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Compute the QR factorization of a `real` or `complex` matrix: \( A = Q R \), where \( Q \)  is orthonormal 
     !! and \( R \) is upper-triangular. Matrix \( A \) has size `[m,n]`, with \( m\ge n \). 
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the QR factorization of a matrix. 
     !! Supported data types include `real` and `complex`. If a pre-allocated work space 
@@ -1499,7 +2419,8 @@ module stdlib_linalg
     !! The user may want the full problem (provide `shape(Q)==[m,m]`, `shape(R)==[m,n]`) or the reduced  
     !! problem only: \( A = Q_1 R_1 \) (provide `shape(Q)==[m,k]`, `shape(R)==[k,n]`).
     !! 
-    !!@note The solution is based on LAPACK's QR factorization (`*GEQRF`) and ordered matrix output (`*ORGQR`, `*UNGQR`). 
+    !!## Notes
+    !! The solution is based on LAPACK's QR factorization (`*GEQRF`) and ordered matrix output (`*ORGQR`, `*UNGQR`).
     !!     
       pure module subroutine stdlib_linalg_s_qr(a,q,r,overwrite_a,storage,err) 
          !> Input matrix a[m,n]
@@ -1515,6 +2436,23 @@ module stdlib_linalg
          !> [optional] state return flag. On error if not requested, the code will stop
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_s_qr
+
+      pure module subroutine stdlib_linalg_s_pivoting_qr(a, q, r, pivots, overwrite_a, storage, err)
+          !> Input matrix a[m, n]
+          real(sp), intent(inout), target :: a(:, :)
+          !> Orthogonal matrix Q ([m, m] or [m, k] if reduced)
+          real(sp), intent(out), contiguous, target :: q(:, :)
+          !> Upper triangular matrix R ([m, n] or [k, n] if reduced)
+          real(sp), intent(out), contiguous, target :: r(:, :)
+          !> Pivots.
+          integer(ilp), intent(out) :: pivots(:)
+          !> [optional] Can A data be overwritten and destroyed?
+          logical(lk), optional, intent(in) :: overwrite_a
+          !> [optional] Provide pre-allocated workspace, size to be checked with qr_space.
+          real(sp), intent(out), optional, target :: storage(:)
+          !> [optional] state return flag. On error if not requested, the code will stop.
+          type(linalg_state_type), optional, intent(out) :: err
+      end subroutine stdlib_linalg_s_pivoting_qr
       pure module subroutine stdlib_linalg_d_qr(a,q,r,overwrite_a,storage,err) 
          !> Input matrix a[m,n]
          real(dp), intent(inout), target :: a(:,:)
@@ -1529,6 +2467,23 @@ module stdlib_linalg
          !> [optional] state return flag. On error if not requested, the code will stop
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_d_qr
+
+      pure module subroutine stdlib_linalg_d_pivoting_qr(a, q, r, pivots, overwrite_a, storage, err)
+          !> Input matrix a[m, n]
+          real(dp), intent(inout), target :: a(:, :)
+          !> Orthogonal matrix Q ([m, m] or [m, k] if reduced)
+          real(dp), intent(out), contiguous, target :: q(:, :)
+          !> Upper triangular matrix R ([m, n] or [k, n] if reduced)
+          real(dp), intent(out), contiguous, target :: r(:, :)
+          !> Pivots.
+          integer(ilp), intent(out) :: pivots(:)
+          !> [optional] Can A data be overwritten and destroyed?
+          logical(lk), optional, intent(in) :: overwrite_a
+          !> [optional] Provide pre-allocated workspace, size to be checked with qr_space.
+          real(dp), intent(out), optional, target :: storage(:)
+          !> [optional] state return flag. On error if not requested, the code will stop.
+          type(linalg_state_type), optional, intent(out) :: err
+      end subroutine stdlib_linalg_d_pivoting_qr
       pure module subroutine stdlib_linalg_c_qr(a,q,r,overwrite_a,storage,err) 
          !> Input matrix a[m,n]
          complex(sp), intent(inout), target :: a(:,:)
@@ -1543,6 +2498,23 @@ module stdlib_linalg
          !> [optional] state return flag. On error if not requested, the code will stop
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_c_qr
+
+      pure module subroutine stdlib_linalg_c_pivoting_qr(a, q, r, pivots, overwrite_a, storage, err)
+          !> Input matrix a[m, n]
+          complex(sp), intent(inout), target :: a(:, :)
+          !> Orthogonal matrix Q ([m, m] or [m, k] if reduced)
+          complex(sp), intent(out), contiguous, target :: q(:, :)
+          !> Upper triangular matrix R ([m, n] or [k, n] if reduced)
+          complex(sp), intent(out), contiguous, target :: r(:, :)
+          !> Pivots.
+          integer(ilp), intent(out) :: pivots(:)
+          !> [optional] Can A data be overwritten and destroyed?
+          logical(lk), optional, intent(in) :: overwrite_a
+          !> [optional] Provide pre-allocated workspace, size to be checked with qr_space.
+          complex(sp), intent(out), optional, target :: storage(:)
+          !> [optional] state return flag. On error if not requested, the code will stop.
+          type(linalg_state_type), optional, intent(out) :: err
+      end subroutine stdlib_linalg_c_pivoting_qr
       pure module subroutine stdlib_linalg_z_qr(a,q,r,overwrite_a,storage,err) 
          !> Input matrix a[m,n]
          complex(dp), intent(inout), target :: a(:,:)
@@ -1557,6 +2529,23 @@ module stdlib_linalg
          !> [optional] state return flag. On error if not requested, the code will stop
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_z_qr
+
+      pure module subroutine stdlib_linalg_z_pivoting_qr(a, q, r, pivots, overwrite_a, storage, err)
+          !> Input matrix a[m, n]
+          complex(dp), intent(inout), target :: a(:, :)
+          !> Orthogonal matrix Q ([m, m] or [m, k] if reduced)
+          complex(dp), intent(out), contiguous, target :: q(:, :)
+          !> Upper triangular matrix R ([m, n] or [k, n] if reduced)
+          complex(dp), intent(out), contiguous, target :: r(:, :)
+          !> Pivots.
+          integer(ilp), intent(out) :: pivots(:)
+          !> [optional] Can A data be overwritten and destroyed?
+          logical(lk), optional, intent(in) :: overwrite_a
+          !> [optional] Provide pre-allocated workspace, size to be checked with qr_space.
+          complex(dp), intent(out), optional, target :: storage(:)
+          !> [optional] state return flag. On error if not requested, the code will stop.
+          type(linalg_state_type), optional, intent(out) :: err
+      end subroutine stdlib_linalg_z_pivoting_qr
   end interface qr
 
   ! Return the working array space required by the QR factorization solver
@@ -1564,9 +2553,9 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the working array space required by the QR factorization solver
-    !! ([Specification](../page/specs/stdlib_linalg.html#qr-space-compute-internal-working-space-requirements-for-the-qr-factorization))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Description
+    !!## Description
     !! 
     !! This interface returns the size of the `real` or `complex` working storage required by the 
     !! QR factorization solver. The working size only depends on the kind (`real` or `complex`) and size of
@@ -1582,6 +2571,17 @@ module stdlib_linalg
          !> State return flag. Returns an error if the query failed
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine get_qr_s_workspace
+
+      pure module subroutine get_pivoting_qr_s_workspace(a, lwork, pivoting, err)
+        !> Input matrix a[m, n]
+        real(sp), intent(in), target :: a(:, :)
+        !> Minimum workspace size for both operations.
+        integer(ilp), intent(out) :: lwork
+        !> Pivoting flag.
+        logical(lk), intent(in) :: pivoting
+        !> State return flag. Returns an error if the query failed.
+        type(linalg_state_type), optional, intent(out) :: err
+      end subroutine get_pivoting_qr_s_workspace
       pure module subroutine get_qr_d_workspace(a,lwork,err)
          !> Input matrix a[m,n]
          real(dp), intent(in), target :: a(:,:)
@@ -1590,6 +2590,17 @@ module stdlib_linalg
          !> State return flag. Returns an error if the query failed
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine get_qr_d_workspace
+
+      pure module subroutine get_pivoting_qr_d_workspace(a, lwork, pivoting, err)
+        !> Input matrix a[m, n]
+        real(dp), intent(in), target :: a(:, :)
+        !> Minimum workspace size for both operations.
+        integer(ilp), intent(out) :: lwork
+        !> Pivoting flag.
+        logical(lk), intent(in) :: pivoting
+        !> State return flag. Returns an error if the query failed.
+        type(linalg_state_type), optional, intent(out) :: err
+      end subroutine get_pivoting_qr_d_workspace
       pure module subroutine get_qr_c_workspace(a,lwork,err)
          !> Input matrix a[m,n]
          complex(sp), intent(in), target :: a(:,:)
@@ -1598,6 +2609,17 @@ module stdlib_linalg
          !> State return flag. Returns an error if the query failed
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine get_qr_c_workspace
+
+      pure module subroutine get_pivoting_qr_c_workspace(a, lwork, pivoting, err)
+        !> Input matrix a[m, n]
+        complex(sp), intent(in), target :: a(:, :)
+        !> Minimum workspace size for both operations.
+        integer(ilp), intent(out) :: lwork
+        !> Pivoting flag.
+        logical(lk), intent(in) :: pivoting
+        !> State return flag. Returns an error if the query failed.
+        type(linalg_state_type), optional, intent(out) :: err
+      end subroutine get_pivoting_qr_c_workspace
       pure module subroutine get_qr_z_workspace(a,lwork,err)
          !> Input matrix a[m,n]
          complex(dp), intent(in), target :: a(:,:)
@@ -1606,6 +2628,17 @@ module stdlib_linalg
          !> State return flag. Returns an error if the query failed
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine get_qr_z_workspace
+
+      pure module subroutine get_pivoting_qr_z_workspace(a, lwork, pivoting, err)
+        !> Input matrix a[m, n]
+        complex(dp), intent(in), target :: a(:, :)
+        !> Minimum workspace size for both operations.
+        integer(ilp), intent(out) :: lwork
+        !> Pivoting flag.
+        logical(lk), intent(in) :: pivoting
+        !> State return flag. Returns an error if the query failed.
+        type(linalg_state_type), optional, intent(out) :: err
+      end subroutine get_pivoting_qr_z_workspace
   end interface qr_space
  
   ! Schur decomposition of rank-2 array A
@@ -1613,13 +2646,13 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Computes the Schur decomposition of matrix \( A = Z T Z^H \).
-    !! ([Specification](../page/specs/stdlib_linalg.html#schur-compute-the-schur-decomposition-of-a-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! Compute the Schur decomposition of a `real` or `complex` matrix: \( A = Z T Z^H \), where \( Z \) is
     !! orthonormal/unitary and \( T \) is upper-triangular or quasi-upper-triangular. Matrix \( A \) has size `[m,m]`.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the Schur decomposition of a matrix.
     !! Supported data types include `real` and `complex`. If a pre-allocated workspace is provided, no internal 
@@ -1628,7 +2661,8 @@ module stdlib_linalg
     !! The output matrix \( T \) is upper-triangular for `complex` input matrices and quasi-upper-triangular
     !! for `real` input matrices (with possible \( 2 \times 2 \) blocks on the diagonal).
     !!
-    !!@note The solution is based on LAPACK's Schur decomposition routines (`*GEES`). 
+    !!## Notes
+    !! The solution is based on LAPACK's Schur decomposition routines (`*GEES`).
     !! 
       module subroutine stdlib_linalg_s_schur(a, t, z, eigvals, overwrite_a, storage, err)
          !> Input matrix a[m,m]
@@ -1773,9 +2807,9 @@ module stdlib_linalg
     !! version: experimental
     !!
     !! Computes the working array space required by the Schur decomposition solver
-    !! ([Specification](../page/specs/stdlib_linalg.html#schur-space-compute-internal-working-space-requirements-for-the-schur-decomposition))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface returns the size of the `real` or `complex` working storage required by the 
     !! Schur decomposition solver. The working size only depends on the kind (`real` or `complex`) and size of
@@ -1821,20 +2855,20 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the determinant of a square matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#det-computes-the-determinant-of-a-square-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Interface for computing matrix determinant.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the determinant of a matrix.
     !! Supported data types include `real` and `complex`.
     !! 
-    !!@note The provided functions are intended for square matrices only.          
-    !!@note BLAS/LAPACK backends do not currently support extended precision (``xdp``).
+    !!## Notes
+    !! The provided functions are intended for square matrices only.
     !! 
-    !!### Example
+    !!## Example
     !!
     !!```fortran
     !!
@@ -1866,20 +2900,20 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Determinant operator of a square matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#det-determinant-operator-of-a-square-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! Pure operator interface for computing matrix determinant.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This pure operator interface provides a convenient way to compute the determinant of a matrix.
     !! Supported data types include real and complex.
     !!
-    !!@note The provided functions are intended for square matrices.
-    !!@note BLAS/LAPACK backends do not currently support extended precision (``xdp``).
+    !!## Notes
+    !! The provided functions are intended for square matrices.
     !!
-    !!### Example
+    !!## Example
     !!
     !!```fortran
     !!
@@ -1969,13 +3003,13 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Inverse of a square matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#inv-inverse-of-a-square-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! This interface provides methods for computing the inverse of a square `real` or `complex` matrix.
     !! The inverse \( A^{-1} \) is defined such that \( A \cdot A^{-1} = A^{-1} \cdot A = I_n \).
     !!
-    !!### Description
+    !!## Description
     !!     
     !! This function interface provides methods that return the inverse of a square matrix.    
     !! Supported data types include `real` and `complex`. 
@@ -1983,7 +3017,8 @@ module stdlib_linalg
     !! Exceptions are raised in case of singular matrix or invalid size, and trigger an `error stop` if 
     !! the state flag `err` is not provided. 
     !!
-    !!@note The provided functions are intended for square matrices.
+    !!## Notes
+    !! The provided functions are intended for square matrices.
     !!       
     module function stdlib_linalg_inverse_s(a,err) result(inva)
          !> Input matrix a[n,n]
@@ -2024,13 +3059,13 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Inversion of a square matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#invert-inversion-of-a-square-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! This interface provides methods for inverting a square `real` or `complex` matrix in-place.
     !! The inverse \( A^{-1} \) is defined such that \( A \cdot A^{-1} = A^{-1} \cdot A = I_n \).
     !!
-    !!### Description
+    !!## Description
     !!     
     !! This subroutine interface provides a way to compute the inverse of a matrix.    
     !! Supported data types include `real` and `complex`. 
@@ -2040,7 +3075,8 @@ module stdlib_linalg
     !! Pre-allocated storage may be provided for the array of pivot indices, `pivot`. If all pre-allocated 
     !! work spaces are provided, no internal memory allocations take place when using this interface.             
     !!
-    !!@note The provided subroutines are intended for square matrices.
+    !!## Notes
+    !! The provided subroutines are intended for square matrices.
     !!      
     module subroutine stdlib_linalg_invert_inplace_s(a,pivot,err)
          !> Input matrix a[n,n]
@@ -2125,18 +3161,19 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Inverse operator of a square matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#inv-inverse-operator-of-a-square-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! Operator interface for computing the inverse of a square `real` or `complex` matrix.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This operator interface provides a convenient way to compute the inverse of a matrix.
     !! Supported data types include `real` and `complex`. On input errors or singular matrix, 
     !! NaNs will be returned.
     !!
-    !!@note The provided functions are intended for square matrices.
+    !!## Notes
+    !! The provided functions are intended for square matrices.
     !!
     module function stdlib_linalg_inverse_s_operator(a) result(inva)
          !> Input matrix a[n,n]
@@ -2170,9 +3207,9 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Pseudo-inverse of a matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#pinv-moore-penrose-pseudo-inverse-of-a-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! This interface provides methods for computing the Moore-Penrose pseudo-inverse of a matrix.
     !! The pseudo-inverse \( A^{+} \) is a generalization of the matrix inverse, computed for square, singular, 
     !! or rectangular matrices. It is defined such that it satisfies the conditions:
@@ -2181,7 +3218,7 @@ module stdlib_linalg
     !! - \( (A \cdot A^{+})^T = A \cdot A^{+} \)
     !! - \( (A^{+} \cdot A)^T = A^{+} \cdot A \)
     !!
-    !!### Description
+    !!## Description
     !!     
     !! This function interface provides methods that return the Moore-Penrose pseudo-inverse of a matrix.    
     !! Supported data types include `real` and `complex`. 
@@ -2194,7 +3231,8 @@ module stdlib_linalg
     !! Exceptions are raised in case of computational errors or invalid input, and trigger an `error stop` 
     !! if the state flag `err` is not provided. 
     !!
-    !!@note The provided functions are intended for both rectangular and square matrices.
+    !!## Notes
+    !! The provided functions are intended for both rectangular and square matrices.
     !!       
     module function stdlib_linalg_pseudoinverse_s(a,rtol,err) result(pinva)
         !> Input matrix a[m,n]
@@ -2243,9 +3281,9 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computation of the Moore-Penrose pseudo-inverse
-    !! ([Specification](../page/specs/stdlib_linalg.html#pseudoinvert-moore-penrose-pseudo-inverse-of-a-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! This interface provides methods for computing the Moore-Penrose pseudo-inverse of a rectangular 
     !! or square `real` or `complex` matrix.
     !! The pseudo-inverse \( A^{+} \) generalizes the matrix inverse and satisfies the properties:
@@ -2254,7 +3292,7 @@ module stdlib_linalg
     !! - \( (A \cdot A^{+})^T = A \cdot A^{+} \)
     !! - \( (A^{+} \cdot A)^T = A^{+} \cdot A \)
     !!
-    !!### Description
+    !!## Description
     !!     
     !! This subroutine interface provides a way to compute the Moore-Penrose pseudo-inverse of a matrix.    
     !! Supported data types include `real` and `complex`. 
@@ -2270,7 +3308,8 @@ module stdlib_linalg
     !! Exceptions are raised in case of computational errors or invalid input, and trigger an `error stop` 
     !! if the state flag `err` is not provided.
     !!
-    !!@note The provided subroutines are intended for both rectangular and square matrices.
+    !!## Notes
+    !! The provided subroutines are intended for both rectangular and square matrices.
     !!       
     module subroutine stdlib_linalg_pseudoinvert_s(a,pinva,rtol,err)
         !> Input matrix a[m,n]
@@ -2319,12 +3358,12 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Pseudo-inverse operator of a matrix
-    !! ([Specification](../page/specs/stdlib_linalg.html#pinv-moore-penrose-pseudo-inverse-operator))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !!
-    !!### Summary
+    !!## Summary
     !! Operator interface for computing the Moore-Penrose pseudo-inverse of a `real` or `complex` matrix.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This operator interface provides a convenient way to compute the Moore-Penrose pseudo-inverse 
     !! of a matrix. Supported data types include `real` and `complex`. The pseudo-inverse \( A^{+} \) 
@@ -2333,7 +3372,8 @@ module stdlib_linalg
     !! 
     !! For computational errors or invalid input, the function may return a matrix filled with NaNs.
     !!
-    !!@note The provided functions are intended for both rectangular and square matrices.
+    !!## Notes
+    !! The provided functions are intended for both rectangular and square matrices.
     !!
     module function stdlib_linalg_pinv_s_operator(a) result(pinva)
          !> Input matrix a[m,n]
@@ -2367,12 +3407,12 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Solves the eigendecomposition \( A \cdot \bar{v} - \lambda \cdot \bar{v} \) for square matrix \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#eig-eigenvalues-and-eigenvectors-of-a-square-matrix))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !!
-     !!### Summary 
+     !!## Summary 
      !! Subroutine interface for computing eigenvalues and eigenvectors of a square matrix.
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides methods for computing the eigenvalues, and optionally eigenvectors, 
      !! of a general square matrix. Supported data types include `real` and `complex`, and no assumption is 
@@ -2380,8 +3420,8 @@ module stdlib_linalg
      !! eigenvectors to be returned. They are returned as columns of a square matrix with the same size as `A`. 
      !! Preallocated space for both eigenvalues `lambda` and the eigenvector matrices must be user-provided.      
      !! 
-     !!@note The solution is based on LAPACK's general eigenproblem solvers `*GEEV`.
-     !!@note BLAS/LAPACK backends do not currently support extended precision (``xdp``).
+    !!## Notes
+    !! The solution is based on LAPACK's general eigenproblem solvers `*GEEV`.
      !!       
     module subroutine stdlib_linalg_eig_standard_s(a,lambda,right,left, &
                                                       overwrite_a,err)
@@ -2710,20 +3750,20 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Returns the eigenvalues \( lambda \), \( A \cdot \bar{v} - \lambda \cdot \bar{v} \), for square matrix \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#eigvals-eigenvalues-of-a-square-matrix))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !!
-     !!### Summary 
+     !!## Summary 
      !! Function interface for computing the eigenvalues of a square matrix.
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides functions for returning the eigenvalues of a general square matrix. 
      !! Supported data types include `real` and `complex`, and no assumption is made on the matrix structure. 
      !! An `error stop` is thrown in case of failure; otherwise, error information can be returned 
      !! as an optional `type(linalg_state_type)` output flag. 
      !! 
-     !!@note The solution is based on LAPACK's general eigenproblem solvers `*GEEV`.
-     !!@note BLAS/LAPACK backends do not currently support extended precision (``xdp``).
+     !!## Notes
+     !! The solution is based on LAPACK's general eigenproblem solvers `*GEEV`.
      !!       
     module function stdlib_linalg_eigvals_standard_s(a,err) result(lambda)
      !! Return an array of eigenvalues of matrix A.
@@ -2885,12 +3925,12 @@ module stdlib_linalg
      !!
      !! Solves the eigendecomposition \( A \cdot \bar{v} - \lambda \cdot \bar{v} \) for a real symmetric 
      !! \( A = A^T \) or complex Hermitian \( A = A^H \) square matrix. 
-     !! ([Specification](../page/specs/stdlib_linalg.html#eigh-eigenvalues-and-eigenvectors-of-a-real-symmetric-or-complex-hermitian-square-matrix))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !!
-     !!### Summary 
+     !!## Summary 
      !! Subroutine interface for computing eigenvalues and eigenvectors of a real symmetric or complex Hermitian square matrix.
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides methods for computing the eigenvalues, and optionally eigenvectors, 
      !! of a real symmetric or complex Hermitian square matrix. Supported data types include `real` and `complex`. 
@@ -2900,8 +3940,8 @@ module stdlib_linalg
      !! matrix `vectors` with the same kind and size as `A`. 
      !! Preallocated space for both eigenvalues `lambda` and the eigenvector matrix must be user-provided.      
      !! 
-     !!@note The solution is based on LAPACK's eigenproblem solvers `*SYEV`/`*HEEV`.
-     !!@note BLAS/LAPACK backends do not currently support extended precision (``xdp``).
+     !!## Notes
+     !! The solution is based on LAPACK's eigenproblem solvers `*SYEV`/`*HEEV`.
      !!      
     module subroutine stdlib_linalg_eigh_s(a,lambda,vectors,upper_a,overwrite_a,err)
      !! Eigendecomposition of a real symmetric or complex Hermitian matrix A returning an array `lambda` 
@@ -2975,12 +4015,12 @@ module stdlib_linalg
      !!
      !! Returns the eigenvalues \( lambda \), \( A \cdot \bar{v} - \lambda \cdot \bar{v} \), for a real
      !! symmetric \( A = A^T \) or complex Hermitian \( A = A^H \) square matrix. 
-     !! ([Specification](../page/specs/stdlib_linalg.html#eigvalsh-eigenvalues-of-a-real-symmetric-or-complex-hermitian-square-matrix))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !!
-     !!### Summary 
+     !!## Summary 
      !! Function interface for computing the eigenvalues of a real symmetric or complex hermitian square matrix.
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides functions for returning the eigenvalues of a real symmetric or complex Hermitian
      !! square matrix. Supported data types include `real` and `complex`. The matrix must be symmetric 
@@ -2989,8 +4029,8 @@ module stdlib_linalg
      !! An `error stop` is thrown in case of failure; otherwise, error information can be returned 
      !! as an optional `type(linalg_state_type)` output flag. 
      !! 
-     !!@note The solution is based on LAPACK's eigenproblem solvers `*SYEV`/`*HEEV`.
-     !!@note BLAS/LAPACK backends do not currently support extended precision (``xdp``).
+     !!## Notes
+     !! The solution is based on LAPACK's eigenproblem solvers `*SYEV`/`*HEEV`.
      !!         
     module function stdlib_linalg_eigvalsh_s(a,upper_a,err) result(lambda)
      !! Return an array of eigenvalues of real symmetric / complex hermitian A
@@ -3083,12 +4123,12 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the singular value decomposition of a `real` or `complex` 2d matrix.
-    !! ([Specification](../page/specs/stdlib_linalg.html#svd-compute-the-singular-value-decomposition-of-a-rank-2-array-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! Interface for computing the singular value decomposition of a `real` or `complex` 2d matrix.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the singular value decomposition of a matrix.
     !! Supported data types include `real` and `complex`. The subroutine returns a `real` array of 
@@ -3096,9 +4136,10 @@ module stdlib_linalg
     !! For a matrix `A` with size [m,n], full matrix storage for `U` and `V` should be [m,m] and [n,n]. 
     !! It is possible to use partial storage [m,k] and [k,n], `k=min(m,n)`, choosing `full_matrices=.false.`.
     !! 
-    !!@note The solution is based on LAPACK's singular value decomposition `*GESDD` methods.
+    !!## Notes
+    !! The solution is based on LAPACK's singular value decomposition `*GESDD` methods.
     !! 
-    !!### Example
+    !!## Example
     !!
     !!```fortran
     !!    real(sp) :: a(2,3), s(2), u(2,2), vt(3,3) 
@@ -3109,10 +4150,10 @@ module stdlib_linalg
     !!```
     !!         
     module subroutine stdlib_linalg_svd_s(a,s,u,vt,overwrite_a,full_matrices,err)
-     !!### Summary
+     !!## Summary
      !! Compute singular value decomposition of a matrix \( A = U \cdot S \cdot \V^T \)
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function computes the singular value decomposition of a `real` or `complex` matrix \( A \), 
      !! and returns the array of singular values, and optionally the left matrix \( U \) containing the 
@@ -3144,10 +4185,10 @@ module stdlib_linalg
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_svd_s
     module subroutine stdlib_linalg_svd_d(a,s,u,vt,overwrite_a,full_matrices,err)
-     !!### Summary
+     !!## Summary
      !! Compute singular value decomposition of a matrix \( A = U \cdot S \cdot \V^T \)
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function computes the singular value decomposition of a `real` or `complex` matrix \( A \), 
      !! and returns the array of singular values, and optionally the left matrix \( U \) containing the 
@@ -3179,10 +4220,10 @@ module stdlib_linalg
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_svd_d
     module subroutine stdlib_linalg_svd_c(a,s,u,vt,overwrite_a,full_matrices,err)
-     !!### Summary
+     !!## Summary
      !! Compute singular value decomposition of a matrix \( A = U \cdot S \cdot \V^T \)
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function computes the singular value decomposition of a `real` or `complex` matrix \( A \), 
      !! and returns the array of singular values, and optionally the left matrix \( U \) containing the 
@@ -3214,10 +4255,10 @@ module stdlib_linalg
          type(linalg_state_type), optional, intent(out) :: err
       end subroutine stdlib_linalg_svd_c
     module subroutine stdlib_linalg_svd_z(a,s,u,vt,overwrite_a,full_matrices,err)
-     !!### Summary
+     !!## Summary
      !! Compute singular value decomposition of a matrix \( A = U \cdot S \cdot \V^T \)
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function computes the singular value decomposition of a `real` or `complex` matrix \( A \), 
      !! and returns the array of singular values, and optionally the left matrix \( U \) containing the 
@@ -3255,22 +4296,23 @@ module stdlib_linalg
     !! version: experimental 
     !!
     !! Computes the singular values of a `real` or `complex` 2d matrix.
-    !! ([Specification](../page/specs/stdlib_linalg.html#svdvals-compute-the-singular-values-of-a-rank-2-array-matrix))
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
     !! 
-    !!### Summary 
+    !!## Summary 
     !! 
     !! Function interface for computing the array of singular values from the singular value decomposition 
     !! of a `real` or `complex` 2d matrix.
     !!
-    !!### Description
+    !!## Description
     !! 
     !! This interface provides methods for computing the singular values a 2d matrix.
     !! Supported data types include `real` and `complex`. The function returns a `real` array of 
     !! singular values, with size [min(m,n)]. 
     !! 
-    !!@note The solution is based on LAPACK's singular value decomposition `*GESDD` methods.
+    !!## Notes
+    !! The solution is based on LAPACK's singular value decomposition `*GESDD` methods.
     !! 
-    !!### Example
+    !!## Example
     !!
     !!```fortran
     !!    real(sp) :: a(2,3), s(2)
@@ -3281,10 +4323,10 @@ module stdlib_linalg
     !!```
     !!   
     module function stdlib_linalg_svdvals_s(a,err) result(s)
-     !!### Summary
+     !!## Summary
      !! Compute singular values \(S \) from the singular-value decomposition of a matrix \( A = U \cdot S \cdot \V^T \).
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function returns the array of singular values from the singular value decomposition of a `real` 
      !! or `complex` matrix \( A = U \cdot S \cdot V^T \).
@@ -3292,7 +4334,7 @@ module stdlib_linalg
      !! param: a Input matrix of size [m,n].
      !! param: err [optional] State return flag.      
      !!
-     !!### Return value
+     !!## Return value
      !! 
      !! param: s `real` array of size [min(m,n)] returning a list of singular values.
      !!           
@@ -3304,10 +4346,10 @@ module stdlib_linalg
          real(sp), allocatable :: s(:)
       end function stdlib_linalg_svdvals_s
     module function stdlib_linalg_svdvals_d(a,err) result(s)
-     !!### Summary
+     !!## Summary
      !! Compute singular values \(S \) from the singular-value decomposition of a matrix \( A = U \cdot S \cdot \V^T \).
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function returns the array of singular values from the singular value decomposition of a `real` 
      !! or `complex` matrix \( A = U \cdot S \cdot V^T \).
@@ -3315,7 +4357,7 @@ module stdlib_linalg
      !! param: a Input matrix of size [m,n].
      !! param: err [optional] State return flag.      
      !!
-     !!### Return value
+     !!## Return value
      !! 
      !! param: s `real` array of size [min(m,n)] returning a list of singular values.
      !!           
@@ -3327,10 +4369,10 @@ module stdlib_linalg
          real(dp), allocatable :: s(:)
       end function stdlib_linalg_svdvals_d
     module function stdlib_linalg_svdvals_c(a,err) result(s)
-     !!### Summary
+     !!## Summary
      !! Compute singular values \(S \) from the singular-value decomposition of a matrix \( A = U \cdot S \cdot \V^T \).
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function returns the array of singular values from the singular value decomposition of a `real` 
      !! or `complex` matrix \( A = U \cdot S \cdot V^T \).
@@ -3338,7 +4380,7 @@ module stdlib_linalg
      !! param: a Input matrix of size [m,n].
      !! param: err [optional] State return flag.      
      !!
-     !!### Return value
+     !!## Return value
      !! 
      !! param: s `real` array of size [min(m,n)] returning a list of singular values.
      !!           
@@ -3350,10 +4392,10 @@ module stdlib_linalg
          real(sp), allocatable :: s(:)
       end function stdlib_linalg_svdvals_c
     module function stdlib_linalg_svdvals_z(a,err) result(s)
-     !!### Summary
+     !!## Summary
      !! Compute singular values \(S \) from the singular-value decomposition of a matrix \( A = U \cdot S \cdot \V^T \).
      !!
-     !!### Description
+     !!## Description
      !!
      !! This function returns the array of singular values from the singular value decomposition of a `real` 
      !! or `complex` matrix \( A = U \cdot S \cdot V^T \).
@@ -3361,7 +4403,7 @@ module stdlib_linalg
      !! param: a Input matrix of size [m,n].
      !! param: err [optional] State return flag.      
      !!
-     !!### Return value
+     !!## Return value
      !! 
      !! param: s `real` array of size [min(m,n)] returning a list of singular values.
      !!           
@@ -3380,9 +4422,9 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Computes the vector norm of a generic-rank array \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#norm-computes-the-vector-norm-of-a-generic-rank-array))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !! 
-     !!### Summary 
+     !!## Summary 
      !! Return one of several scalar norm metrics of a `real` or `complex` input array \( A \), 
      !! that can have any rank. For generic rank-n arrays, the scalar norm over the whole 
      !! array is returned by default. If `n>=2` and the optional input dimension `dim` is specified, 
@@ -3390,7 +4432,7 @@ module stdlib_linalg
      !! evaluated along dimension `dim` only.
      !! 
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides methods for computing the vector norm(s) of an array.  
      !! Supported data types include `real` and `complex`. 
@@ -3405,7 +4447,7 @@ module stdlib_linalg
      !! - Infinity norm \( \max_i{ \left|a_i\right| } \): order = huge(0) or 'inf'
      !! - Minus-infinity norm \( \min_i{ \left|a_i\right| } \): order = -huge(0) or '-inf'
      !! 
-     !!### Example
+     !!## Example
      !!
      !!```fortran
      !!
@@ -4563,9 +5605,9 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Computes the vector norm of a generic-rank array \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#get-norm-computes-the-vector-norm-of-a-generic-rank-array))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !! 
-     !!### Summary 
+     !!## Summary 
      !! Subroutine interface that returns one of several scalar norm metrics of a `real` or `complex` 
      !! input array \( A \), that can have any rank. For generic rank-n arrays, the scalar norm over 
      !! the whole array is returned by default. If `n>=2` and the optional input dimension `dim` is 
@@ -4573,7 +5615,7 @@ module stdlib_linalg
      !! array norms evaluated along dimension `dim` only.
      !! 
      !!
-     !!### Description
+     !!## Description
      !! 
      !! This `pure subroutine `interface provides methods for computing the vector norm(s) of an array.  
      !! Supported data types include `real` and `complex`. 
@@ -4588,7 +5630,7 @@ module stdlib_linalg
      !! - Infinity norm \( \max_i{ \left|a_i\right| } \): order = huge(0) or 'inf'
      !! - Minus-infinity norm \( \min_i{ \left|a_i\right| } \): order = -huge(0) or '-inf'
      !!     
-     !!### Example
+     !!## Example
      !!
      !!```fortran
      !!
@@ -5243,9 +6285,9 @@ module stdlib_linalg
      !! version: experimental 
      !!
      !! Computes the matrix norm of a generic-rank array \( A \). 
-     !! ([Specification](../page/specs/stdlib_linalg.html#mnorm-computes-the-matrix-norm-of-a-generic-rank-array))
+     !! (Specification: :doc:`/specs/stdlib_linalg`)
      !! 
-     !!### Summary 
+     !!## Summary 
      !! Return one of several matrix norm metrics of a `real` or `complex` input array \( A \), 
      !! that can have rank 2 or higher. For rank-2 arrays, the matrix norm is returned.
      !! If rank>2 and the optional input dimensions `dim` are specified, 
@@ -5253,7 +6295,7 @@ module stdlib_linalg
      !! matrix norms evaluated over the specified dimensions only. `dim==[1,2]` are assumed as default
      !! dimensions if not specified.
      !! 
-     !!### Description
+     !!## Description
      !! 
      !! This interface provides methods for computing the matrix norm(s) of an array.  
      !! Supported data types include `real` and `complex`. 
@@ -5269,7 +6311,7 @@ module stdlib_linalg
      !! 
      !! If an invalid norm type is provided, the routine returns an error state.
      !!
-     !!### Example
+     !!## Example
      !!
      !!```fortran
      !!    real(sp) :: a(3,3), na
@@ -5593,13 +6635,191 @@ module stdlib_linalg
       end function matrix_norm_4D_to_2D_int_z
   end interface mnorm
 
+  !> Matrix exponential: function interface
+  interface expm
+    !! version : experimental
+    !!
+    !! Computes the exponential of a matrix using a rational Pade approximation.
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!## Description
+    !!
+    !! This interface provides methods for computing the exponential of a matrix
+    !! represented as a standard Fortran rank-2 array. Supported data types include
+    !! `real` and `complex`.
+    !!
+    !! By default, the order of the Pade approximation is set to 10. It can be changed
+    !! via the `order` argument that must be non-negative.
+    !!
+    !! If the input matrix is non-square or the order of the Pade approximation is
+    !! negative, the function returns an error state.
+    !!
+    !!## Example
+    !!
+    !! ```fortran
+    !!  real(dp) :: A(3, 3), E(3, 3)
+    !!
+    !!  A = reshape([1, 2, 3, 4, 5, 6, 7, 8, 9], [3, 3])
+    !!
+    !!  ! Default Pade approximation of the matrix exponential.
+    !!  E = expm(A)
+    !!
+    !!  ! Pade approximation with specified order.
+    !!  E = expm(A, order=12)
+    !! ```
+    !!
+    module function stdlib_linalg_s_expm_fun(A, order) result(E)
+        !> Input matrix a(:, :).
+        real(sp), intent(in) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> Exponential of the input matrix E = exp(A).
+        real(sp), allocatable :: E(:, :)
+    end function stdlib_linalg_s_expm_fun
+    module function stdlib_linalg_d_expm_fun(A, order) result(E)
+        !> Input matrix a(:, :).
+        real(dp), intent(in) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> Exponential of the input matrix E = exp(A).
+        real(dp), allocatable :: E(:, :)
+    end function stdlib_linalg_d_expm_fun
+    module function stdlib_linalg_c_expm_fun(A, order) result(E)
+        !> Input matrix a(:, :).
+        complex(sp), intent(in) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> Exponential of the input matrix E = exp(A).
+        complex(sp), allocatable :: E(:, :)
+    end function stdlib_linalg_c_expm_fun
+    module function stdlib_linalg_z_expm_fun(A, order) result(E)
+        !> Input matrix a(:, :).
+        complex(dp), intent(in) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> Exponential of the input matrix E = exp(A).
+        complex(dp), allocatable :: E(:, :)
+    end function stdlib_linalg_z_expm_fun
+  end interface expm
+
+  !> Matrix exponential: subroutine interface
+  interface matrix_exp
+    !! version : experimental
+    !!
+    !! Computes the exponential of a matrix using a rational Pade approximation.
+    !! (Specification: :doc:`/specs/stdlib_linalg`)
+    !!
+    !!## Description
+    !!
+    !! This interface provides methods for computing the exponential of a matrix
+    !! represented as a standard Fortran rank-2 array. Supported data types include
+    !! `real` and `complex`.
+    !!
+    !! By default, the order of the Pade approximation is set to 10. It can be changed
+    !! via the `order` argument that must be non-negative.
+    !!
+    !! If the input matrix is non-square or the order of the Pade approximation is
+    !! negative, the function returns an error state.
+    !!
+    !!## Example
+    !!
+    !! ```fortran
+    !!  real(dp) :: A(3, 3), E(3, 3)
+    !!
+    !!  A = reshape([1, 2, 3, 4, 5, 6, 7, 8, 9], [3, 3])
+    !!
+    !!  ! Default Pade approximation of the matrix exponential.
+    !!  call matrix_exp(A, E) ! Out-of-place
+    !!  ! call matrix_exp(A) for in-place computation.
+    !!
+    !!  ! Pade approximation with specified order.
+    !!  call matrix_exp(A, E, order=12)
+    !! ```
+    !!
+    module subroutine stdlib_linalg_s_expm_inplace(A, order, err)
+        !> Input matrix A(n, n) / Output matrix E = exp(A)
+        real(sp), intent(inout) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_s_expm_inplace
+
+    module subroutine stdlib_linalg_s_expm(A, E, order, err)
+        !> Input matrix A(n, n)
+        real(sp), intent(in) :: A(:, :)
+        !> Output matrix exponential E = exp(A)
+        real(sp), intent(out) :: E(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_s_expm
+    module subroutine stdlib_linalg_d_expm_inplace(A, order, err)
+        !> Input matrix A(n, n) / Output matrix E = exp(A)
+        real(dp), intent(inout) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_d_expm_inplace
+
+    module subroutine stdlib_linalg_d_expm(A, E, order, err)
+        !> Input matrix A(n, n)
+        real(dp), intent(in) :: A(:, :)
+        !> Output matrix exponential E = exp(A)
+        real(dp), intent(out) :: E(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_d_expm
+    module subroutine stdlib_linalg_c_expm_inplace(A, order, err)
+        !> Input matrix A(n, n) / Output matrix E = exp(A)
+        complex(sp), intent(inout) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_c_expm_inplace
+
+    module subroutine stdlib_linalg_c_expm(A, E, order, err)
+        !> Input matrix A(n, n)
+        complex(sp), intent(in) :: A(:, :)
+        !> Output matrix exponential E = exp(A)
+        complex(sp), intent(out) :: E(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_c_expm
+    module subroutine stdlib_linalg_z_expm_inplace(A, order, err)
+        !> Input matrix A(n, n) / Output matrix E = exp(A)
+        complex(dp), intent(inout) :: A(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_z_expm_inplace
+
+    module subroutine stdlib_linalg_z_expm(A, E, order, err)
+        !> Input matrix A(n, n)
+        complex(dp), intent(in) :: A(:, :)
+        !> Output matrix exponential E = exp(A)
+        complex(dp), intent(out) :: E(:, :)
+        !> [optional] Order of the Pade approximation (default `order=10`)
+        integer(ilp), optional, intent(in) :: order
+        !> [optional] Error handling.
+        type(linalg_state_type), optional, intent(out) :: err
+    end subroutine stdlib_linalg_z_expm
+  end interface matrix_exp
 contains
 
 
     !> Version: experimental
     !>
     !> Constructs the identity matrix.
-    !> ([Specification](../page/specs/stdlib_linalg.html#eye-construct-the-identity-matrix))
+    !> (Specification: :doc:`/specs/stdlib_linalg`)
     pure function eye_rsp(dim1, dim2, mold) result(result)
 
         integer, intent(in) :: dim1
